@@ -1,0 +1,227 @@
+<!doctype html><html lang="ne"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Nepali Calendar</title>
+<style>
+:root{--bg:#f3f4f8;--card:#fff;--fg:#1b1f2e;--mut:#71788c;--pri:#b5173f;--nav:#1c2f6b;--red:#cf2341;--line:#e8eaf1;--soft:#fbeaee}
+body.dark{--bg:#0f1117;--card:#1a1d27;--fg:#eceef5;--mut:#989fb4;--pri:#ff5c7f;--nav:#8ea6ff;--red:#ff7b8f;--line:#2a2f3e;--soft:#33202a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:system-ui,sans-serif;padding-bottom:150px}
+button,select,input{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+button.p{background:var(--pri);color:#fff;border:0}
+.top{position:sticky;top:0;z-index:2;background:var(--card);display:flex;align-items:center;gap:10px;padding:12px 14px;font-size:19px;font-weight:700;border-bottom:1px solid var(--line)}
+.top button{border:0;padding:4px 8px}.top span{flex:1}
+.card{background:var(--card);border-radius:16px;margin:10px 10px 0;padding:14px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between}.row>select,.row>input{flex:1;min-width:0}
+.banner{display:block;width:100%;height:130px}
+.home{display:flex;gap:8px;margin:-14px 8px 0;position:relative;background:var(--card);border-radius:16px;padding:12px 8px}
+.big{width:36%;text-align:center;font-size:13px}.big b{display:block;font-size:52px;line-height:1.2;color:var(--pri)}
+.home>.grid{flex:1;align-content:start}.home .grid div{min-height:0;font-size:14px;padding:3px 0;border-radius:8px}.home .grid .h{font-size:11px}.home .grid small{display:none}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.grid div{padding:5px 0;border-radius:12px;border:1px solid transparent;min-height:48px;font-size:19px}
+.grid div.h{font-size:12px;color:var(--mut);min-height:0}.grid small{display:block;font-size:9px;color:var(--mut);line-height:1.3}
+.red{color:var(--red)}.grid .today{background:var(--pri);color:#fff}.grid .today small{color:#fff}.grid .sel{border-color:var(--pri);background:var(--soft);color:var(--fg)}.grid .note{text-decoration:underline}
+.quick{display:flex;gap:4px;overflow-x:auto}.quick button{flex:0 0 76px}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.quick button,.tiles button{border:0;background:none;padding:6px 0;font-size:12px}
+.quick span,.tiles span{display:flex;margin:0 auto 4px;width:52px;height:52px;border-radius:50%;align-items:center;justify-content:center;font-size:25px;background:var(--soft)}
+.item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.item>div:nth-child(2){flex:1}
+.badge{width:52px;text-align:center;border-radius:14px 4px;background:var(--nav);color:var(--card);padding:6px 0;font-size:12px}.badge b{display:block;font-size:19px}.badge.r{background:var(--pri);color:#fff}
+.mut{color:var(--mut);font-size:13px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:3}
+nav button{flex:1;border:0;border-radius:0;font-size:11px;padding:7px 0 10px;color:var(--mut)}nav button span{display:block;font-size:20px}nav button.on{color:var(--pri);font-weight:700}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 10px 0}.chips button{white-space:nowrap;border-radius:20px;padding:8px 16px}
+.search{width:calc(100% - 20px);margin:10px 10px 0}
+.radios{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px}
+.radios button{border:0;padding:8px;font-size:12px;min-width:0;overflow:hidden}
+.logo{position:relative;display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:100%;margin-bottom:6px;border-radius:14px;background:var(--soft);font-size:30px;font-weight:800;color:var(--pri);overflow:hidden}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff}
+.news{display:flex;gap:10px;width:100%;text-align:left;border:0;margin-top:8px;border-radius:14px;padding:10px}
+.news img{width:100px;height:70px;object-fit:cover;border-radius:10px}.news div{flex:1}
+.news:first-child{flex-direction:column}.news:first-child img{width:100%;height:190px}
+#mini{position:fixed;left:8px;right:8px;bottom:66px;display:none;align-items:center;gap:8px;background:#1c2f6b;color:#fff;border-radius:14px;padding:8px 10px;z-index:4}
+#mini span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}#mini button{background:none;color:#fff;border:0;padding:6px 10px}
+#full{position:fixed;inset:0;z-index:5;background:linear-gradient(#3a0d22,#101632);color:#fff;text-align:center;padding:16px;display:none;overflow:auto}
+#full button{background:#ffffff1c;color:#fff;border:0}#full .logo{width:190px;margin:30px auto 18px;border-radius:50%}
+.ctl{display:flex;justify-content:center;gap:22px;margin:26px 0;align-items:center}.ctl button{font-size:24px;width:64px;height:64px;border-radius:50%}
+.temp{font-size:64px;font-weight:200}
+.hours{display:flex;gap:14px;overflow-x:auto;text-align:center}.hours div{flex:0 0 46px;font-size:13px}
+table{width:100%;border-collapse:collapse}td,th{padding:8px 4px;text-align:right;border-bottom:1px solid var(--line)}td:first-child,th:first-child{text-align:left}
+</style></head><body>
+<main id="main"></main>
+<div id="mini"><span id="pname"></span><button data-act="pp" id="mpp">⏸</button><button data-act="stop">✕</button></div>
+<div id="full"></div><audio id="audio"></audio><nav id="nav"></nav>
+<script>
+const Y0=2075,D=`313132313131302930293030
+313231323130303029293030
+313231323130303029302931
+313131323131302930293030
+313132313131302930293030
+313231323130303029293030
+313132323130303029303030
+313132313131302930293030
+313132313131302930293030
+313132313130303029303030`.split('\n').map(s=>s.match(/../g).map(Number));
+const Y1=Y0+D.length-1,EPOCH=Date.UTC(2018,3,14),DAY=864e5;
+const M=['बैशाख','जेठ','असार','साउन','भदौ','असोज','कात्तिक','मंसिर','पुस','माघ','फागुन','चैत'];
+const W=['आइत','सोम','मंगल','बुध','बिही','शुक्र','शनि'];
+const EM=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const np=n=>String(n).replace(/\d/g,d=>'०१२३४५६७८९'[d]);
+const sum=a=>a.reduce((x,y)=>x+y,0);
+function toAD(y,m,d){let n=0;for(let i=Y0;i<y;i++)n+=sum(D[i-Y0]);n+=sum(D[y-Y0].slice(0,m-1))+d-1;return new Date(EPOCH+n*DAY)}
+function toBS(t){let n=Math.round((t-EPOCH)/DAY);if(n<0)return null;for(let y=0;y<D.length;y++)for(let m=0;m<12;m++){if(n<D[y][m])return{y:y+Y0,m:m+1,d:n+1};n-=D[y][m]}return null}
+const adStr=a=>a.getUTCDate()+' '+EM[a.getUTCMonth()]+' '+a.getUTCFullYear();
+const bsStr=b=>np(b.d)+' '+M[b.m-1]+' '+np(b.y);
+const key=(y,m,d)=>y+'-'+m+'-'+d;
+// 2083 public holidays (month-day)
+const HOL={'1-1':'नयाँ वर्ष','1-18':'मजदुर दिवस / बुद्ध जयन्ती','2-15':'गणतन्त्र दिवस','5-12':'रक्षा बन्धन','5-13':'गाईजात्रा (उपत्यका)','5-19':'कृष्ण जन्माष्टमी / गौरा','5-29':'हरितालिका तीज (महिला)','6-3':'संविधान दिवस','6-9':'इन्द्रजात्रा (उपत्यका)','6-18':'जितिया पर्व (व्रती महिला)','6-25':'घटस्थापना','6-31':'दशैं बिदा','7-1':'दशैं बिदा','7-2':'दशैं बिदा','7-3':'दशैं बिदा','7-4':'दशैं बिदा','7-5':'दशैं बिदा','7-6':'दशैं बिदा','7-22':'तिहार बिदा','7-23':'तिहार बिदा','7-24':'तिहार बिदा','7-25':'तिहार बिदा','7-26':'तिहार बिदा','7-29':'छठ पर्व','8-17':'अपाङ्गता दिवस','9-9':'धान्य पूर्णिमा / उधौली / य:मरि पुन्ही','9-10':'क्रिसमस','9-15':'तमु ल्होसार','9-27':'पृथ्वी जयन्ती','10-1':'माघे संक्रान्ति','10-16':'शहीद दिवस','10-24':'सोनाम ल्होसार','10-28':'वसन्त पञ्चमी (शैक्षिक संस्था)','11-7':'प्रजातन्त्र दिवस','11-22':'महाशिवरात्रि','11-24':'महिला दिवस (महिला)','11-25':'ग्याल्पो ल्होसार','12-7':'फागु पूर्णिमा (पहाड)','12-8':'होली (तराई)','12-23':'घोडेजात्रा (उपत्यका)'};
+const hol=(y,m,d)=>y==2083?HOL[m+'-'+d]:null;
+// approximate tithi at Nepal sunrise
+function tithi(ad){const j=(ad.getTime()+0.3*36e5)/DAY+2440587.5-2451545,r=x=>x*Math.PI/180;
+const gs=r(357.529+.98560028*j),s=280.459+.98564736*j+1.915*Math.sin(gs)+.02*Math.sin(2*gs);
+const Mm=r(134.963+13.064993*j),E=r(297.850+12.190749*j),F=r(93.272+13.229350*j);
+const l=218.316+13.176396*j+6.289*Math.sin(Mm)+1.274*Math.sin(2*E-Mm)+.658*Math.sin(2*E)+.214*Math.sin(2*Mm)-.186*Math.sin(gs)-.114*Math.sin(2*F);
+const t=Math.floor((((l-s)%360)+360)%360/12);
+const N=['प्रतिपदा','द्वितीया','तृतीया','चतुर्थी','पञ्चमी','षष्ठी','सप्तमी','अष्टमी','नवमी','दशमी','एकादशी','द्वादशी','त्रयोदशी','चतुर्दशी'];
+return t==14?'पूर्णिमा':t==29?'औंसी':(t<15?'शुक्ल ':'कृष्ण ')+N[t%15]}
+const store={get(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let notes=store.get('notes',{});
+const now=new Date(Date.now()+345*6e4),TODAY=Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()),T=toBS(TODAY)||{y:Y1,m:12,d:1};
+let tab='home',hist=[],V={y:T.y,m:T.m},S={...T},feed=0,stations=null,newsItems=[],q='',onlyFav=false,cur=null,full=false,sleepT=null,sleepMin=0,rates=null;
+let favs=store.get('favs',[]),city=store.get('city',0);
+const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),web=u=>/^https?:\/\//i.test(u||'');
+const opts=(a,b,sel,f=x=>x)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}" ${i==sel?'selected':''}>${f(i)}</option>`;return h};
+function upcoming(n){let out=[];for(let i=0;i<400&&out.length<n;i++){const t=TODAY+i*DAY,b=toBS(t);if(b&&hol(b.y,b.m,b.d))out.push({b,i,name:hol(b.y,b.m,b.d)})}return out}
+const holRow=h=>`<div class="item"><div class="badge r"><b>${np(h.b.d)}</b>${M[h.b.m-1]}</div><div>${h.name}<div class="mut">${adStr(toAD(h.b.y,h.b.m,h.b.d))}</div></div><div class="mut">${h.i==0?'आज':h.i>0?np(h.i)+' दिनमा':''}</div></div>`;
+function grid(y,m,mode){const first=toAD(y,m,1).getUTCDay();let g=(mode?W:['आ','सो','मं','बु','बि','शु','श']).map((w,i)=>`<div class="h ${i==6?'red':''}">${w}</div>`).join('')+'<div></div>'.repeat(first);
+for(let d=1;d<=D[y-Y0][m-1];d++){const a=toAD(y,m,d),c=[];if(a.getUTCDay()==6||hol(y,m,d))c.push('red');if(+a==TODAY)c.push('today');if(mode&&S.y==y&&S.m==m&&S.d==d&&+a!=TODAY)c.push('sel');if(notes[key(y,m,d)])c.push('note');
+g+=`<div class="${c.join(' ')}" ${mode?`data-d="${d}"`:'data-go="cal"'}>${np(d)}<small>${a.getUTCDate()}${mode?'<br>'+tithi(a).split(' ').pop():''}</small></div>`}return `<div class="grid">${g}</div>`}
+const bar=(t,extra='')=>`<div class="top">${['home','cal','radio','news','more'].includes(tab)?'':'<button data-act="back">←</button>'}<span>${t}</span>${extra}<button data-act="theme">🌓</button></div>`;
+const tile=([i,n,go,url])=>`<button ${url?`data-url="${url}"`:`data-go="${go}"`}><span>${i}</span>${n}${url?' ↗':''}</button>`;
+const IN=[['📻','रेडियो','radio'],['⛅','मौसम','weather'],['💱','विदेशी विनिमय','forex'],['🔁','मिति रूपान्तरण','conv'],['📐','एकाइ रूपान्तरण','unit'],['🎂','उमेर','age'],['🎉','सरकारी बिदा','hol'],['📝','मेरो नोट','notes']];
+const OUT=[['♈','राशिफल','rashi'],['🪙','सुन-चाँदी','gold'],['🥕','तरकारी','veg'],['⛽','पेट्रोलियम','fuel'],['💍','शुभ साइत','sait'],['🔯','कुण्डली','kundali'],['⚙️','सेटिङ','settings']];
+const FEEDS=[['अनलाइनखबर','https://www.onlinekhabar.com/feed'],['सेतोपाटी','https://www.setopati.com/feed'],['रातोपाटी','https://www.ratopati.com/feed']];
+const CITY=[['काठमाडौं',27.7172,85.324],['पोखरा',28.2096,83.9856],['विराटनगर',26.4525,87.2718],['बुटवल',27.7006,83.4484],['नेपालगन्ज',28.05,81.6167],['रियाद',24.7136,46.6753]];
+const loading='<div class="card mut">लोड हुँदैछ…</div>';
+const fail=t=>`<div class="card">ल्याउन सकिएन। इन्टरनेट जाँच्नुहोस्।<p><button class="p" data-act="retry">फेरि प्रयास</button></p></div>`;
+const get=u=>{const c=new AbortController();setTimeout(()=>c.abort(),15000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r})};
+const banner=`<svg class="banner" viewBox="0 0 400 130" preserveAspectRatio="xMidYMid slice"><rect width="400" height="130" fill="#1c2f6b"/><circle cx="320" cy="42" r="24" fill="#ffc94d"/><path d="M0 130L70 55l35 34 55-66 62 72 40-38 50 52 34-30 54 51z" fill="#5872b8"/><path d="M160 23l-19 23 12-5 8 9 9-8 11 7zM70 55L57 69l9-3 5 6 6-5 8 4z" fill="#fff"/><path d="M0 130v-22q100-30 200 0t200-8v30z" fill="#b5173f"/><text x="16" y="34" fill="#fff" font-size="20" font-weight="700">Nepali Calendar</text></svg>`;
+const clock=()=>{const n=new Date(Date.now()+345*6e4);return np(String(n.getUTCHours()).padStart(2,'0')+':'+String(n.getUTCMinutes()).padStart(2,'0'))+' नेपाल समय'};
+const SITES={gold:['सुन-चाँदी','https://www.fenegosida.org/',/gold|silver|सुन|चाँदी|तोला/i],veg:['तरकारीको मूल्य','https://kalimatimarket.gov.np/price',/केजी|kg/i],fuel:['पेट्रोलियम मूल्य','https://noc.org.np/',/petrol|diesel|kerosene|lpg|पेट्रोल|डिजेल/i]};
+async function scrape(k){const[,url,re]=SITES[k],x=new DOMParser().parseFromString(await(await get(url)).text(),'text/html');x.querySelectorAll('script,style,noscript').forEach(e=>e.remove());
+const clean=e=>e.textContent.replace(/\s+/g,' ').trim();
+let rows=[...x.querySelectorAll('table tr')].map(r=>[...r.children].map(clean)).filter(r=>r.length>1&&r.some(c=>c));
+let html;if(rows.length)html=`<table>${rows.slice(0,150).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+else{const l=[...new Set([...x.querySelectorAll('p,li,div,span,h3,h4,h5,marquee')].filter(e=>e.children.length<6).map(clean).filter(t=>t.length<140&&re.test(t)&&/[0-9०-९]/.test(t)))].slice(0,30);if(!l.length)throw 0;html=l.map(t=>`<div class="item">${esc(t)}</div>`).join('')}
+return `<div class="card" style="overflow:auto">${html}<p class="mut">स्रोत: ${new URL(url).hostname}</p></div>`}
+const sitePage=k=>`${bar(SITES[k][0])}<div class="card"><button class="p" data-url="${SITES[k][1]}">आधिकारिक website खोल्नुहोस् ↗</button></div><div id="list">${loading}</div>`;
+const RASHI=['मेष','वृष','मिथुन','कर्कट','सिंह','कन्या','तुला','वृश्चिक','धनु','मकर','कुम्भ','मीन'],SIGN='♈♉♊♋♌♍♎♏♐♑♒♓';let rs=0,rdata=null;
+const rashiHTML=()=>`<div class="card"><b>${RASHI[rs]}</b><div class="mut">${esc(rdata?.date||'')}</div><p>${esc(rdata?.signs?.[rs]||'आजको राशिफल अझै राखिएको छैन।')}</p><div class="mut">${esc(rdata?.author?'— '+rdata.author:'')}</div></div>`;
+const SAIT={'विवाह':{1:[7,8,22,23,24,25,30,31],3:[9,13,14,15,17,18,23],8:[9,10,16,17,19,24,25,26],10:[4,12,15,19,20,27],11:[3,4,11,12,15,16,17,18,20,25,26,30]},'व्रतबन्ध':{1:[20,21,23],3:[10],10:[25],11:[10,13,26],12:[3,4,10,25,28]}};
+const PL=['सू','चं','मं','बु','गु','शु','श','रा','के'],PN=['सूर्य','चन्द्र','मंगल','बुध','बृहस्पति','शुक्र','शनि','राहु','केतु'],NAK=['अश्विनी','भरणी','कृत्तिका','रोहिणी','मृगशिरा','आर्द्रा','पुनर्वसु','पुष्य','अश्लेषा','मघा','पूर्वाफाल्गुनी','उत्तराफाल्गुनी','हस्त','चित्रा','स्वाती','विशाखा','अनुराधा','ज्येष्ठा','मूल','पूर्वाषाढा','उत्तराषाढा','श्रवण','धनिष्ठा','शतभिषा','पूर्वाभाद्रपद','उत्तराभाद्रपद','रेवती'];
+const EL={me:[.38709927,.20563593,7.00497902,252.2503235,77.45779628,48.33076593,.00000037,.00001906,-.00594749,149472.67411175,.16047689,-.12534081],ve:[.72333566,.00677672,3.39467605,181.9790995,131.60246718,76.67984255,.0000039,-.00004107,-.0007889,58517.81538729,.00268329,-.27769418],ea:[1.00000261,.01671123,-.00001531,100.46457166,102.93768193,0,.00000562,-.00004392,-.01294668,35999.37244981,.32327364,0],ma:[1.52371034,.0933941,1.84969142,-4.55343205,-23.94362959,49.55953891,.00001847,.00007882,-.00813131,19140.30268499,.44441088,-.29257343],ju:[5.202887,.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-.00011607,-.00013253,-.00183714,3034.74612775,.21252668,.20469106],sa:[9.53667594,.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-.0012506,-.00050991,.00193609,1222.49362201,-.41897216,-.28867794]};
+const rad=x=>x*Math.PI/180,mod=x=>((x%360)+360)%360;
+function helio(p,T){const[a,e,I,L,w,O]=EL[p].slice(0,6).map((v,i)=>v+EL[p][i+6]*T),M=rad(mod(L-w+180)-180);let E=M;for(let i=0;i<8;i++)E-=(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+const x=a*(Math.cos(E)-e),y=a*Math.sqrt(1-e*e)*Math.sin(E),o=rad(w-O),n=rad(O),i=rad(I),co=Math.cos(o),so=Math.sin(o),cn=Math.cos(n),sn=Math.sin(n),ci=Math.cos(i);
+return[(co*cn-so*sn*ci)*x+(-so*cn-co*sn*ci)*y,(co*sn+so*cn*ci)*x+(-so*sn+co*cn*ci)*y]}
+function chart(utc,lat,lon){const d=utc/DAY+2440587.5-2451545,T=d/36525,ay=23.853+1.397*T;
+const gs=rad(357.529+.98560028*d),sun=280.459+.98564736*d+1.915*Math.sin(gs)+.02*Math.sin(2*gs);
+const Mm=rad(134.963+13.064993*d),E=rad(297.85+12.190749*d),F=rad(93.272+13.22935*d);
+const moon=218.316+13.176396*d+6.289*Math.sin(Mm)+1.274*Math.sin(2*E-Mm)+.658*Math.sin(2*E)+.214*Math.sin(2*Mm)-.186*Math.sin(gs)-.114*Math.sin(2*F);
+const e=helio('ea',T),geo=p=>{const h=helio(p,T);return mod(Math.atan2(h[1]-e[1],h[0]-e[0])*180/Math.PI-23.853)};
+const rahu=mod(125.0445-1934.1363*T-ay),th=rad(mod(280.46061837+360.98564736629*d+lon)),eps=rad(23.439);
+const asc=mod(Math.atan2(Math.cos(th),-(Math.sin(th)*Math.cos(eps)+Math.tan(rad(lat))*Math.sin(eps)))*180/Math.PI-ay);
+return{asc,p:[mod(sun-ay),mod(moon-ay),geo('ma'),geo('me'),geo('ju'),geo('ve'),geo('sa'),rahu,mod(rahu+180)]}}
+function kundali(){const t=Date.parse($('kd').value+'T'+$('kt').value+'Z'),c=CITY[+$('kc').value];if(isNaN(t)){$('kr').innerHTML='<div class="card">जन्म मिति र समय भर्नुहोस्</div>';return}
+const nep=c[0]!='रियाद',off=nep?(t<Date.UTC(1986,0,1)?330:345):180,k=chart(t-off*6e4,c[1],c[2]),lg=Math.floor(k.asc/30);
+const pos=[[150,62],[75,30],[30,75],[62,150],[30,225],[75,270],[150,238],[225,270],[270,225],[238,150],[270,75],[225,30]];
+const cells=pos.map(([x,y],h)=>{const r=(lg+h)%12,pl=k.p.map((v,i)=>Math.floor(v/30)==r?PL[i]:'').filter(x=>x);return `<text x="${x}" y="${y-8}" font-size="11" fill="#b5173f">${np(r+1)}</text>${pl.map((n,i)=>`<text x="${x+(i%3-Math.min(pl.length-1,2)/2)*18}" y="${y+8+(i/3|0)*14}" font-size="12">${n}</text>`).join('')}`}).join('');
+const nak=Math.floor(k.p[1]/(360/27)),pada=Math.floor(k.p[1]/(360/108))%4+1;
+$('kr').innerHTML=`<div class="card"><svg viewBox="0 0 300 300" style="width:100%;fill:currentColor" text-anchor="middle"><path d="M1 1H299V299H1ZM1 1L299 299M299 1L1 299M150 1L299 150L150 299L1 150Z" fill="none" stroke="#b5173f"/>${cells}</svg></div>
+<div class="card">लग्न: <b>${RASHI[lg]}</b><br>चन्द्र राशि: <b>${RASHI[Math.floor(k.p[1]/30)]}</b><br>नक्षत्र: <b>${NAK[nak]}</b> (पाद ${np(pada)})<table>${k.p.map((v,i)=>`<tr><td>${PN[i]}</td><td>${RASHI[Math.floor(v/30)]}</td><td>${np((v%30).toFixed(1))}°</td></tr>`).join('')}</table><p class="mut">गणना अनुमानित हो (लाहिरी अयनांश)। महत्त्वपूर्ण कामका लागि ज्योतिषसँग जाँच्नुहोस्।</p></div>`}
+function setDaily(){const on=$('non').checked,t=$('ntime').value||'06:00';store.set('daily',{on,t});if(window.Native)Native.daily(on,+t.slice(0,2),+t.slice(3))}
+const views={
+home:()=>{const a=new Date(TODAY);return `${banner}<div class="home"><div class="big">${M[T.m-1]} ${np(T.y)}<b>${np(T.d)}</b>${W[a.getUTCDay()]}बार<div class="mut">${adStr(a)}<br><span id="clk">${clock()}</span></div></div>${grid(T.y,T.m)}</div>
+<div class="card row" data-go="weather"><div>${tithi(a)}<div class="red">${hol(T.y,T.m,T.d)||''}</div></div><div id="wmini" class="mut">⛅</div></div>
+<div class="card quick">${IN.concat(OUT).map(tile).join('')}</div><div class="card"><b>आउँदा बिदा र पर्व</b>${upcoming(4).map(holRow).join('')}</div><button class="theme p" style="position:absolute;top:10px;right:10px;background:#ffffff33" data-act="theme">🌓</button>`},
+cal:()=>{const n=D[V.y-Y0][V.m-1],start=V.y==T.y&&V.m==T.m?T.d:1;let list='';for(let d=start;d<=n;d++){const a=toAD(V.y,V.m,d),k=key(V.y,V.m,d),h=hol(V.y,V.m,d);list+=`<div class="item" data-d="${d}"><div class="badge ${h||a.getUTCDay()==6?'r':''}"><b>${np(d)}</b>${W[a.getUTCDay()]}</div><div>${tithi(a)}<div class="red mut">${h||''}</div><div class="mut">${notes[k]?'📝 '+esc(notes[k]):''}</div></div><div class="mut">${adStr(a)}</div></div>`}
+const a=toAD(S.y,S.m,S.d),en=toAD(V.y,V.m,n);return `${bar('पात्रो','<button data-act="today">आज</button>')}<div class="card"><div class="row"><button data-act="prev">‹</button><select id="vm">${opts(1,12,V.m,i=>M[i-1])}</select><select id="vy">${opts(Y0,Y1,V.y,np)}</select><button data-act="next">›</button></div><div class="mut" style="text-align:center;margin:6px">${EM[toAD(V.y,V.m,1).getUTCMonth()]}/${EM[en.getUTCMonth()]} ${en.getUTCFullYear()}</div>${grid(V.y,V.m,1)}</div>
+<div class="card" id="day"><b>${bsStr(S)}</b><div class="mut">${W[a.getUTCDay()]}बार · ${adStr(a)} · ${tithi(a)}</div><div class="red">${hol(S.y,S.m,S.d)||''}</div><p><div class="row"><input id="nt" placeholder="नोट लेख्नुहोस्" value="${esc(notes[key(S.y,S.m,S.d)]||'')}"><button class="p" data-act="save">सेभ</button></div></div><div class="card">${list}</div>`},
+radio:()=>`${bar('रेडियो')}<input class="search" id="rs" placeholder="🔍 रेडियो खोज्नुहोस्" value="${esc(q)}"><div class="chips"><button data-act="all" class="${onlyFav?'':'p'}">सबै रेडियो</button><button data-act="fav" class="${onlyFav?'p':''}">⭐ मनपर्ने</button></div><div id="list">${loading}</div>`,
+news:()=>`${bar('समाचार','<button data-act="retry">⟳</button>')}<div class="chips">${FEEDS.map((f,i)=>`<button data-feed="${i}" class="${i==feed?'p':''}">${f[0]}</button>`).join('')}</div><input class="search" id="ns" placeholder="🔍 समाचार खोज्नुहोस्"><div id="list" style="margin:0 10px">${loading}</div>`,
+weather:()=>`${bar('मौसम')}<div class="card"><div class="row"><select id="city">${CITY.map((c,i)=>`<option value="${i}" ${i==city?'selected':''}>${c[0]}</option>`).join('')}</select></div></div><div id="list">${loading}</div>`,
+forex:()=>`${bar('विदेशी विनिमय')}<div id="list">${loading}</div>`,
+conv:()=>`${bar('मिति रूपान्तरण')}<div class="card"><b>वि.सं. → ई.सं.</b><p><div class="row"><select id="cy">${opts(Y0,Y1,T.y,np)}</select><select id="cm">${opts(1,12,T.m,i=>M[i-1])}</select><select id="cd">${opts(1,32,T.d,np)}</select></div><p id="r1"></p></div><div class="card"><b>ई.सं. → वि.सं.</b><p><div class="row"><input type="date" id="ad" value="${new Date(TODAY).toISOString().slice(0,10)}"></div><p id="r2"></p></div>`,
+age:()=>`${bar('उमेर क्याल्कुलेटर')}<div class="card"><p class="mut">जन्म मिति (ई.सं.) छान्नुहोस्</p><div class="row"><input type="date" id="dob"></div><p id="ag"></p></div>`,
+unit:()=>`${bar('एकाइ रूपान्तरण')}<div class="card"><div class="row"><input id="uv" type="number" inputmode="decimal" value="1"><select id="uu">${UNITS.map((u,i)=>`<option value="${i}">${u[0]}</option>`).join('')}</select></div><table id="ur"></table></div>`,
+hol:()=>{const h=Object.entries(HOL).map(([k,name])=>{const[m,d]=k.split('-').map(Number);return{b:{y:2083,m,d},name,i:Math.round((toAD(2083,m,d)-TODAY)/DAY)}}).sort((a,b)=>a.b.m-b.b.m||a.b.d-b.b.d);return `${bar('सरकारी बिदा २०८३')}<div class="card">${h.map(holRow).join('')}<p class="mut">कतिपय बिदा क्षेत्र वा समुदाय विशेषका लागि मात्र हुन्।</p></div>`},
+notes:()=>{const l=Object.entries(notes).map(([k,v])=>{const[y,m,d]=k.split('-').map(Number);return{y,m,d,v,k}}).sort((a,b)=>toAD(a.y,a.m,a.d)-toAD(b.y,b.m,b.d));return `${bar('मेरो नोट')}<div class="card">${l.map(n=>`<div class="item"><div>📝</div><div>${esc(n.v)}<div class="mut">${bsStr(n)}</div></div><button data-del="${n.k}">🗑</button></div>`).join('')||'<p class="mut">पात्रोमा मिति छानेर नोट थप्नुहोस्।</p>'}</div>`},
+gold:()=>sitePage('gold'),veg:()=>sitePage('veg'),fuel:()=>sitePage('fuel'),
+rashi:()=>`${bar('राशिफल')}<div class="card tiles" style="grid-template-columns:repeat(4,1fr)">${RASHI.map((r,i)=>`<button data-rs="${i}"><span>${SIGN[i]}</span>${r}</button>`).join('')}</div><div id="list">${loading}</div>`,
+sait:()=>`${bar('शुभ साइत २०८३')}${Object.entries(SAIT).map(([n,o])=>`<div class="card"><b>${n}</b>${Object.entries(o).map(([m,l])=>`<div class="item"><div style="width:64px">${M[m-1]}</div><div>${l.map(np).join(', ')}</div></div>`).join('')}</div>`).join('')}<p class="mut" style="margin:10px 14px">स्रोत: merojyotish.com (सूर्य पञ्चाङ्ग)। लग्न र समय ज्योतिषसँग बुझ्नुहोस्।</p>`,
+kundali:()=>`${bar('कुण्डली')}<div class="card"><p class="mut">जन्म मिति (ई.सं.), समय र ठाउँ</p><div class="row"><input type="date" id="kd"><input type="time" id="kt"></div><p><div class="row"><select id="kc">${CITY.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select><button class="p" data-act="kund">बनाउनुहोस्</button></div></div><div id="kr"></div>`,
+settings:()=>{const n=store.get('daily',{on:false,t:'06:00'});return `${bar('सेटिङ')}<div class="card row"><div>दैनिक पात्रो notification</div><input type="checkbox" id="non" ${n.on?'checked':''} style="width:24px;height:24px"></div><div class="card row"><div>समय (phone को)</div><input type="time" id="ntime" value="${n.t}"></div><div class="card mut">Widget: home screen मा खाली ठाउँ थिचिराख्नुहोस् → Widgets → Nepali Calendar<br><br>रेडियो बीचमा बन्द भए: phone Settings → Apps → Nepali Calendar → Battery → Unrestricted</div>`},
+more:()=>`${bar('अरू')}<div class="card tiles">${IN.map(tile).join('')}</div><div class="card tiles">${OUT.map(tile).join('')}</div><p class="mut" style="text-align:center">Nepali Calendar 4.0 · Pawan Yonjan<br>तिथि गणना अनुमानित हो · मौसम: Open-Meteo<br>↗ भएका सेवा browser मा खुल्छन्</p>`};
+const UNITS=[['रोपनी',508.737,'a'],['आना',31.796,'a'],['पैसा',7.949,'a'],['दाम',1.987,'a'],['बिघा',6772.63,'a'],['कट्ठा',338.63,'a'],['धुर',16.93,'a'],['वर्ग फिट',.092903,'a'],['वर्ग मिटर',1,'a'],['तोला',11.6638,'w'],['लाल',.116638,'w'],['ग्राम',1,'w'],['किलो',1000,'w']];
+const sky=c=>c==0?'☀️ सफा':c<3?'⛅ आंशिक बदली':c==3?'☁️ बदली':c<50?'🌫️ तुवाँलो':c<70?'🌧️ वर्षा':c<80?'❄️ हिमपात':c<90?'🌦️ झरी':'⛈️ मेघगर्जन';
+async function weatherData(){const c=CITY[city];return(await get(`https://api.open-meteo.com/v1/forecast?latitude=${c[1]}&longitude=${c[2]}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`)).json()}
+const deg=x=>np(Math.round(x))+'°';
+function newsHTML(){const s=($('ns')?.value||'').toLowerCase(),l=newsItems.filter(n=>n.t.toLowerCase().includes(s));return l.map(n=>`<button class="news" data-url="${esc(n.l)}">${n.i?`<img src="${esc(n.i)}" loading="lazy" onerror="this.remove()">`:''}<div>${esc(n.t)}<div class="mut">${n.d}</div></div></button>`).join('')||'<div class="card">समाचार भेटिएन</div>'}
+const sid=s=>s.stationuuid||s.url_resolved;
+const shown=()=>stations.filter(s=>(!onlyFav||favs.includes(sid(s)))&&s.name.toLowerCase().includes(q.toLowerCase()));
+const logo=s=>`<div class="logo">${esc(s.name.trim().replace(/^radio\s+/i,'').slice(0,2))}${web(s.favicon)?`<img src="${esc(s.favicon)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
+function radioHTML(){return `<div class="radios">${shown().map(s=>`<button data-play="${stations.indexOf(s)}">${logo(s)}${esc(s.name)}</button>`).join('')}</div>${shown().length?'':'<div class="card">स्टेसन भेटिएन</div>'}`}
+const loaders={
+gold:()=>scrape('gold'),veg:()=>scrape('veg'),fuel:()=>scrape('fuel'),
+async rashi(){rdata=null;try{rdata=await(await get('https://raw.githubusercontent.com/badteachernp-maker/nepali-calendar/main/rashifal.json?'+TODAY)).json()}catch(e){}return rashiHTML()},
+async news(){const i=feed,t=await(await get(FEEDS[i][1])).text(),x=new DOMParser().parseFromString(t,'text/xml');const items=[...x.getElementsByTagName('item')].slice(0,40);if(!items.length)throw 0;if(i!=feed)return null;
+newsItems=items.map(n=>{const g=k=>(n.getElementsByTagName(k)[0]?.textContent||'').trim(),d=new Date(g('pubDate'));
+let img=n.getElementsByTagName('media:content')[0]?.getAttribute('url')||n.getElementsByTagName('media:thumbnail')[0]?.getAttribute('url')||n.getElementsByTagName('enclosure')[0]?.getAttribute('url')||((g('content:encoded')+g('description')).match(/<img[^>]+src=["']([^"']+)/i)||[])[1];
+return{t:g('title'),l:g('link'),i:web(img)?img:'',d:isNaN(d)?'':d.toLocaleString()}});return newsHTML()},
+async radio(){if(!stations)stations=(await(await get('https://all.api.radio-browser.info/json/stations/bycountrycodeexact/NP?hidebroken=true&order=clickcount&reverse=true&limit=150')).json()).filter(s=>s.url_resolved&&s.name);return radioHTML()},
+async weather(){const w=await weatherData(),c=w.current,h=w.hourly,d=w.daily,s=h.time.findIndex(t=>t>=c.time.slice(0,13));
+return `<div class="card" style="text-align:center"><div class="temp">${deg(c.temperature_2m)}C</div>${sky(c.weather_code)}<div class="mut">महसुस हुने ${deg(c.apparent_temperature)}</div></div>
+<div class="card"><table><tr><td>आर्द्रता</td><td>${np(c.relative_humidity_2m)}%</td></tr><tr><td>हावा</td><td>${np(c.wind_speed_10m)} km/h</td></tr><tr><td>चाप</td><td>${np(Math.round(c.surface_pressure))} hPa</td></tr><tr><td>🌅 सूर्योदय</td><td>${np(d.sunrise[0].slice(11))}</td></tr><tr><td>🌇 सूर्यास्त</td><td>${np(d.sunset[0].slice(11))}</td></tr></table></div>
+<div class="card hours">${h.time.slice(s,s+24).map((t,i)=>`<div>${np(t.slice(11,13))} बजे<br>${sky(h.weather_code[s+i]).split(' ')[0]}<br>${deg(h.temperature_2m[s+i])}</div>`).join('')}</div>
+<div class="card"><table>${d.time.map((t,i)=>`<tr><td>${W[new Date(t).getUTCDay()]}</td><td>${sky(d.weather_code[i]).split(' ')[0]} ${np(d.precipitation_probability_max[i]??0)}%</td><td>${deg(d.temperature_2m_max[i])} / ${deg(d.temperature_2m_min[i])}</td></tr>`).join('')}</table></div>`},
+async forex(){const iso=t=>new Date(t).toISOString().slice(0,10),j=await(await get(`https://www.nrb.org.np/api/forex/v1/rates?page=1&per_page=10&from=${iso(TODAY-7*DAY)}&to=${iso(TODAY)}`)).json();
+const p=j.data.payload.filter(x=>x.rates&&x.rates.length).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!p)throw 0;rates=p.rates;setTimeout(fx);
+return `<div class="card"><div class="row"><input id="fa" type="number" inputmode="decimal" value="100"><select id="fc">${rates.map((r,i)=>`<option value="${i}">${esc(r.currency.ISO3)}</option>`).join('')}</select></div><p id="fr"></p></div><div class="card"><b>नेपाल राष्ट्र बैंक</b><div class="mut">${esc(p.date)}</div><table><tr><th>मुद्रा</th><th>खरिद</th><th>बिक्री</th></tr>${rates.map(r=>`<tr><td>${esc(r.currency.ISO3)} ${r.currency.unit>1?esc(r.currency.unit):''}</td><td>${esc(r.buy)}</td><td>${esc(r.sell)}</td></tr>`).join('')}</table></div>`}};
+function fx(){if(!$('fa'))return;const r=rates[+$('fc').value];$('fr').textContent=$('fa').value+' '+r.currency.ISO3+' = रु. '+(+$('fa').value*r.buy/r.currency.unit).toFixed(2)+' (खरिद दर)'}
+function conv(){const y=+$('cy').value,m=+$('cm').value,d=+$('cd').value;if(d>D[y-Y0][m-1])$('r1').textContent='यो महिनामा त्यति गते छैन';else{const a=toAD(y,m,d);$('r1').textContent=adStr(a)+', '+W[a.getUTCDay()]+'बार'}
+const t=Date.parse($('ad').value),b=isNaN(t)?null:toBS(t);$('r2').textContent=b?bsStr(b)+', '+W[new Date(t).getUTCDay()]+'बार':'यो मिति दायरा बाहिर छ'}
+function unit(){const v=+$('uv').value,u=UNITS[+$('uu').value];$('ur').innerHTML=UNITS.filter(x=>x[2]==u[2]).map(x=>`<tr><td>${x[0]}</td><td>${+(v*u[1]/x[1]).toFixed(4)}</td></tr>`).join('')}
+function age(){const t=Date.parse($('dob').value);if(isNaN(t)||t>TODAY){$('ag').textContent='सही जन्म मिति छान्नुहोस्';return}
+const b=new Date(t),n=new Date(TODAY),add=k=>{const y=b.getUTCFullYear(),m=b.getUTCMonth()+k,last=new Date(Date.UTC(y,m+1,0)).getUTCDate();return Date.UTC(y,m,Math.min(b.getUTCDate(),last))};
+let k=(n.getUTCFullYear()-b.getUTCFullYear())*12+n.getUTCMonth()-b.getUTCMonth();if(add(k)>TODAY)k--;
+const nx=add((Math.floor(k/12)+1)*12),bs=toBS(t);
+$('ag').innerHTML=`<b>${np(Math.floor(k/12))} वर्ष ${np(k%12)} महिना ${np((TODAY-add(k))/DAY)} दिन</b><br>कुल ${np((TODAY-t)/DAY)} दिन<br>${bs?'जन्म (वि.सं.): '+bsStr(bs)+'<br>':''}अर्को जन्मदिन (ई.सं.) ${np((nx-TODAY)/DAY)} दिनमा`}
+async function render(){const t=tab;$('main').innerHTML=views[t]();$('nav').innerHTML=[['🏠','गृहपृष्ठ','home'],['📅','पात्रो','cal'],['📻','रेडियो','radio'],['📰','समाचार','news'],['☰','अरू','more']].map(([i,n,g])=>`<button data-go="${g}" class="${g==t?'on':''}"><span>${i}</span>${n}</button>`).join('');
+if(t=='conv')conv();if(t=='unit')unit();
+if(t=='home')weatherData().then(w=>{if($('wmini'))$('wmini').innerHTML=sky(w.current.weather_code).split(' ')[0]+' '+deg(w.current.temperature_2m)+'<br>'+CITY[city][0]}).catch(()=>{});
+if(loaders[t]){const el=$('list');let h;try{h=await loaders[t]()}catch(e){h=fail()}if(h&&el.isConnected)el.innerHTML=h}}
+function go(t){if(t!=tab)hist.push(tab);tab=t;render();scrollTo(0,0)}
+function back(){if(full){full=false;player();return true}if(!hist.length)return false;tab=hist.pop();render();return true}
+function step(n){let m=V.m+n,y=V.y;if(m<1){m=12;y--}if(m>12){m=1;y++}if(y<Y0||y>Y1)return;V={y,m};S={y,m,d:1};render()}
+const au=$('audio');let status='';
+function player(){$('mini').style.display=cur&&!full?'flex':'none';$('full').style.display=cur&&full?'block':'none';if(!cur)return;const isP=N?paused:au.paused,icon=isP?'▶':'⏸';$('pname').textContent=status+' '+cur.name;$('mpp').textContent=icon;
+if(full)$('full').innerHTML=`<div class="row"><button data-act="min">⌄</button><button data-act="star">${favs.includes(sid(cur))?'★':'☆'} मनपर्ने</button></div>${logo(cur)}<h2>${esc(cur.name)}</h2><div>${status} ${isP?'':'LIVE'}</div><div class="ctl"><button data-act="pv">⏮</button><button data-act="pp">${icon}</button><button data-act="nx">⏭</button></div><div>⏲ आफैँ बन्द हुने समय</div><p>${[0,15,30,60].map(m=>`<button data-sleep="${m}" style="${m==sleepMin?'background:#b5173f':''}">${m?np(m)+' मिनेट':'बन्द'}</button>`).join(' ')}</p>`}
+const N=window.Native;let paused=false;
+function play(s){cur=s;status='⏳';paused=false;if(N)N.play(s.url_resolved,s.name);else{au.src=s.url_resolved;au.play().catch(()=>{})}player()}
+window.radioStatus=x=>{if(!cur)return;if(x=='stopped'){cur=null;full=false}else{paused=x=='paused';status={playing:'🔊',paused:'⏸',loading:'⏳',error:'❌ चलेन'}[x]}player()};
+au.onplaying=()=>{status='🔊';player()};au.onpause=()=>{if(cur){status='⏸';player()}};au.onwaiting=()=>{status='⏳';player()};au.onerror=()=>{if(cur){status='❌ चलेन';player()}};
+function stop(){cur=null;full=false;clearTimeout(sleepT);sleepMin=0;if(N)N.stop();au.pause();au.removeAttribute('src');au.load();player()}
+function skip(n){const l=shown().length?shown():stations;let i=l.indexOf(cur);play(l[(i+n+l.length)%l.length])}
+const acts={kund:kundali,back,retry:()=>render(),theme:()=>{document.body.classList.toggle('dark');store.set('dark',document.body.classList.contains('dark'))},
+today:()=>{V={y:T.y,m:T.m};S={...T};render()},prev:()=>step(-1),next:()=>step(1),
+save:()=>{const k=key(S.y,S.m,S.d),v=$('nt').value.trim();if(v)notes[k]=v;else delete notes[k];store.set('notes',notes);render()},
+all:()=>{onlyFav=false;render()},fav:()=>{onlyFav=true;render()},stop,min:back,pv:()=>skip(-1),nx:()=>skip(1),
+pp:()=>{if(N){N.toggle();return}if(au.paused){au.src=cur.url_resolved;au.play().catch(()=>{})}else au.pause()},
+star:()=>{const id=sid(cur);favs=favs.includes(id)?favs.filter(x=>x!=id):favs.concat(id);store.set('favs',favs);player();if(tab=='radio')$('list').innerHTML=radioHTML()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-go],[data-d],[data-del],[data-url],[data-feed],[data-play],[data-sleep],[data-rs],#mini');if(!t)return;const x=t.dataset;
+if(x.act)acts[x.act]();else if(x.go)go(x.go);else if(x.d){S={...V,d:+x.d};render();if(t.classList.contains('item'))setTimeout(()=>$('day').scrollIntoView({block:'center'}))}else if(x.del){delete notes[x.del];store.set('notes',notes);render()}
+else if(x.rs){rs=+x.rs;$('list').innerHTML=rashiHTML()}else if(x.url){if(web(x.url))location.href=x.url}else if(x.feed){feed=+x.feed;render()}else if(x.play){full=true;play(stations[+x.play])}
+else if(x.sleep){clearTimeout(sleepT);sleepMin=+x.sleep;if(N)N.sleep(sleepMin);if(sleepMin&&!N)sleepT=setTimeout(stop,sleepMin*6e4);player()}
+else if(t.id=='mini'){full=true;player()}});
+document.addEventListener('change',e=>{const i=e.target.id;if(i=='non'||i=='ntime')setDaily();else if(i=='vm'||i=='vy'){V={y:+$('vy').value,m:+$('vm').value};S={...V,d:1};render()}else if(i=='city'){city=+e.target.value;store.set('city',city);render()}else if(i=='dob')age();else if(i=='fc')fx();else if(tab=='conv')conv();else if(tab=='unit')unit()});
+document.addEventListener('input',e=>{const i=e.target.id;if(i=='uv')unit();else if(i=='fa')fx();else if(i=='rs'){q=e.target.value;if(stations)$('list').innerHTML=radioHTML()}else if(i=='ns'&&newsItems.length)$('list').innerHTML=newsHTML()});
+setInterval(()=>{if($('clk'))$('clk').textContent=clock()},15000);
+if(store.get('dark',false))document.body.classList.add('dark');render();
+</script></body></html>
