@@ -1,0 +1,342 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE: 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
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - name: Make Android project
+        run: |
+          set -e
+          P=android; S=$P/app/src/main
+          mkdir -p $P/app $P/app/src/main $P/app/src/main/java/com/pawanyonjan/nepalicalendar $P/app/src/main/res/drawable $P/app/src/main/res/layout $P/app/src/main/res/xml $S/assets
+          cp index.html $S/assets/
+          echo "$KEYSTORE" | base64 -d > $P/app/debug.p12
+          cat > $P/settings.gradle <<'G'
+          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+          dependencyResolutionManagement { repositories { google(); mavenCentral() } }
+          include ':app'
+          G
+          cat > $P/app/build.gradle <<'G'
+          plugins { id 'com.android.application' version '8.5.2' }
+          android {
+            namespace 'com.pawanyonjan.nepalicalendar'
+            compileSdk 34
+            defaultConfig { applicationId 'com.pawanyonjan.nepalicalendar'; minSdk 24; targetSdk 34; versionCode 4; versionName '4.0' }
+            signingConfigs { debug { storeFile file('debug.p12'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'; storeType 'pkcs12' } }
+          }
+          G
+          cat > $P/app/src/main/AndroidManifest.xml <<'G'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+            <uses-permission android:name="android.permission.INTERNET"/>
+            <uses-permission android:name="android.permission.WAKE_LOCK"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
+            <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
+            <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+            <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+            <application android:usesCleartextTraffic="true" android:label="Nepali Calendar" android:icon="@drawable/icon" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+              <activity android:name=".MainActivity" android:exported="true" android:launchMode="singleTask" android:configChanges="orientation|screenSize|uiMode">
+                <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+              </activity>
+              <service android:name=".RadioService" android:exported="false" android:foregroundServiceType="mediaPlayback"/>
+              <receiver android:name=".DailyReceiver" android:exported="true">
+                <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
+              </receiver>
+              <receiver android:name=".DateWidget" android:exported="true">
+                <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
+                <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info"/>
+              </receiver>
+            </application>
+          </manifest>
+          G
+          cat > $P/app/src/main/res/drawable/icon.xml <<'G'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+            <path android:fillColor="#1F4FBF" android:pathData="M0,0h108v108h-108z"/>
+            <path android:fillColor="#FFFFFF" android:pathData="M22,26h64v62h-64z"/>
+            <path android:fillColor="#D33A4A" android:pathData="M22,26h64v18h-64z"/>
+            <path android:fillColor="#1F4FBF" android:pathData="M32,54h11v10h-11zM49,54h11v10h-11zM66,54h11v10h-11zM32,70h11v10h-11zM49,70h11v10h-11z"/>
+          </vector>
+          G
+          cat > $P/app/src/main/res/drawable/widget_bg.xml <<'G'
+          <shape xmlns:android="http://schemas.android.com/apk/res/android">
+            <solid android:color="#1C2F6B"/><corners android:radius="20dp"/>
+          </shape>
+          G
+          cat > $P/app/src/main/res/layout/widget.xml <<'G'
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/root" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="6dp" android:background="@drawable/widget_bg">
+            <TextView android:id="@+id/month" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="13sp" />
+            <TextView android:id="@+id/day" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="34sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/info" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="12sp" />
+          </LinearLayout>
+          G
+          cat > $P/app/src/main/res/xml/widget_info.xml <<'G'
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android" android:minWidth="110dp" android:minHeight="110dp" android:updatePeriodMillis="1800000" android:initialLayout="@layout/widget" android:resizeMode="horizontal|vertical" android:widgetCategory="home_screen"/>
+          G
+          cat > $P/app/src/main/java/com/pawanyonjan/nepalicalendar/Bs.java <<'G'
+          package com.pawanyonjan.nepalicalendar;
+          import java.util.Calendar;
+          import java.util.TimeZone;
+          public class Bs {
+            static final int[][] D = {{31,31,32,31,31,31,30,29,30,29,30,30},{31,32,31,32,31,30,30,30,29,29,30,30},{31,32,31,32,31,30,30,30,29,30,29,31},{31,31,31,32,31,31,30,29,30,29,30,30},{31,31,32,31,31,31,30,29,30,29,30,30},{31,32,31,32,31,30,30,30,29,29,30,30},{31,31,32,32,31,30,30,30,29,30,30,30},{31,31,32,31,31,31,30,29,30,29,30,30},{31,31,32,31,31,31,30,29,30,29,30,30},{31,31,32,31,31,30,30,30,29,30,30,30}};
+            static final String[] M = {"बैशाख","जेठ","असार","साउन","भदौ","असोज","कात्तिक","मंसिर","पुस","माघ","फागुन","चैत"};
+            static final String[] W = {"आइत","सोम","मंगल","बुध","बिही","शुक्र","शनि"};
+            static String np(int n) { StringBuilder b = new StringBuilder(); for (char c : String.valueOf(n).toCharArray()) b.append((char) ('\u0966' + c - '0')); return b.toString(); }
+            static String holiday(int y, int m, int d) { if (y != 2083) return ""; String k = m + "-" + d; if(k.equals("1-1"))return "नयाँ वर्ष";if(k.equals("1-18"))return "मजदुर दिवस / बुद्ध जयन्ती";if(k.equals("2-15"))return "गणतन्त्र दिवस";if(k.equals("5-12"))return "रक्षा बन्धन";if(k.equals("5-13"))return "गाईजात्रा (उपत्यका)";if(k.equals("5-19"))return "कृष्ण जन्माष्टमी / गौरा";if(k.equals("5-29"))return "हरितालिका तीज (महिला)";if(k.equals("6-3"))return "संविधान दिवस";if(k.equals("6-9"))return "इन्द्रजात्रा (उपत्यका)";if(k.equals("6-18"))return "जितिया पर्व (व्रती महिला)";if(k.equals("6-25"))return "घटस्थापना";if(k.equals("6-31"))return "दशैं बिदा";if(k.equals("7-1"))return "दशैं बिदा";if(k.equals("7-2"))return "दशैं बिदा";if(k.equals("7-3"))return "दशैं बिदा";if(k.equals("7-4"))return "दशैं बिदा";if(k.equals("7-5"))return "दशैं बिदा";if(k.equals("7-6"))return "दशैं बिदा";if(k.equals("7-22"))return "तिहार बिदा";if(k.equals("7-23"))return "तिहार बिदा";if(k.equals("7-24"))return "तिहार बिदा";if(k.equals("7-25"))return "तिहार बिदा";if(k.equals("7-26"))return "तिहार बिदा";if(k.equals("7-29"))return "छठ पर्व";if(k.equals("8-17"))return "अपाङ्गता दिवस";if(k.equals("9-9"))return "धान्य पूर्णिमा / उधौली / य:मरि पुन्ही";if(k.equals("9-10"))return "क्रिसमस";if(k.equals("9-15"))return "तमु ल्होसार";if(k.equals("9-27"))return "पृथ्वी जयन्ती";if(k.equals("10-1"))return "माघे संक्रान्ति";if(k.equals("10-16"))return "शहीद दिवस";if(k.equals("10-24"))return "सोनाम ल्होसार";if(k.equals("10-28"))return "वसन्त पञ्चमी (शैक्षिक संस्था)";if(k.equals("11-7"))return "प्रजातन्त्र दिवस";if(k.equals("11-22"))return "महाशिवरात्रि";if(k.equals("11-24"))return "महिला दिवस (महिला)";if(k.equals("11-25"))return "ग्याल्पो ल्होसार";if(k.equals("12-7"))return "फागु पूर्णिमा (पहाड)";if(k.equals("12-8"))return "होली (तराई)";if(k.equals("12-23"))return "घोडेजात्रा (उपत्यका)"; return ""; }
+            // {month year, day, weekday, holiday}
+            static String[] today() {
+              Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kathmandu"));
+              Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+              u.clear(); u.set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+              Calendar e = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+              e.clear(); e.set(2018, 3, 14);
+              long n = (u.getTimeInMillis() - e.getTimeInMillis()) / 86400000L;
+              for (int y = 0; y < D.length; y++) for (int m = 0; m < 12; m++) {
+                if (n < D[y][m]) return new String[]{M[m] + " " + np(2075 + y), np((int) n + 1), W[c.get(Calendar.DAY_OF_WEEK) - 1] + "बार", holiday(2075 + y, m + 1, (int) n + 1)};
+                n -= D[y][m];
+              }
+              return new String[]{"", "-", "", ""};
+            }
+          }
+          G
+          cat > $P/app/src/main/java/com/pawanyonjan/nepalicalendar/DateWidget.java <<'G'
+          package com.pawanyonjan.nepalicalendar;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.widget.RemoteViews;
+          public class DateWidget extends AppWidgetProvider {
+            @Override public void onUpdate(Context c, AppWidgetManager m, int[] ids) { refresh(c); }
+            static void refresh(Context c) {
+              String[] t = Bs.today();
+              RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget);
+              v.setTextViewText(R.id.month, t[0]);
+              v.setTextViewText(R.id.day, t[1]);
+              v.setTextViewText(R.id.info, t[3].isEmpty() ? t[2] : t[3]);
+              v.setOnClickPendingIntent(R.id.root, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
+              AppWidgetManager.getInstance(c).updateAppWidget(new ComponentName(c, DateWidget.class), v);
+            }
+          }
+          G
+          cat > $P/app/src/main/java/com/pawanyonjan/nepalicalendar/DailyReceiver.java <<'G'
+          package com.pawanyonjan.nepalicalendar;
+          import android.app.AlarmManager;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.content.BroadcastReceiver;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.os.Build;
+          import java.util.Calendar;
+          public class DailyReceiver extends BroadcastReceiver {
+            @Override public void onReceive(Context c, Intent i) {
+              if (Intent.ACTION_BOOT_COMPLETED.equals(i.getAction())) { schedule(c); return; }
+              if (!"daily".equals(i.getAction())) return;
+              DateWidget.refresh(c);
+              String[] t = Bs.today();
+              NotificationManager n = (NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                n.createNotificationChannel(new NotificationChannel("daily", "दैनिक पात्रो", NotificationManager.IMPORTANCE_DEFAULT));
+                b = new Notification.Builder(c, "daily");
+              } else b = new Notification.Builder(c);
+              b.setSmallIcon(android.R.drawable.ic_menu_my_calendar).setContentTitle(t[1] + " " + t[0] + ", " + t[2]).setContentText(t[3].isEmpty() ? "आजको पात्रो" : t[3]).setAutoCancel(true)
+                .setContentIntent(PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class), PendingIntent.FLAG_IMMUTABLE));
+              n.notify(2, b.build());
+            }
+            static void schedule(Context c) {
+              SharedPreferences p = c.getSharedPreferences("daily", 0);
+              AlarmManager a = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+              PendingIntent pi = PendingIntent.getBroadcast(c, 1, new Intent(c, DailyReceiver.class).setAction("daily"), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+              a.cancel(pi);
+              if (!p.getBoolean("on", false)) return;
+              Calendar t = Calendar.getInstance();
+              t.set(Calendar.HOUR_OF_DAY, p.getInt("h", 6)); t.set(Calendar.MINUTE, p.getInt("m", 0)); t.set(Calendar.SECOND, 0);
+              if (t.getTimeInMillis() <= System.currentTimeMillis()) t.add(Calendar.DAY_OF_MONTH, 1);
+              a.setInexactRepeating(AlarmManager.RTC_WAKEUP, t.getTimeInMillis(), AlarmManager.INTERVAL_DAY, pi);
+            }
+          }
+          G
+          cat > $P/app/src/main/java/com/pawanyonjan/nepalicalendar/RadioService.java <<'G'
+          package com.pawanyonjan.nepalicalendar;
+          import android.app.Notification;
+          import android.app.NotificationChannel;
+          import android.app.NotificationManager;
+          import android.app.PendingIntent;
+          import android.app.Service;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.media.AudioAttributes;
+          import android.media.AudioManager;
+          import android.media.MediaPlayer;
+          import android.net.wifi.WifiManager;
+          import android.os.Build;
+          import android.os.Handler;
+          import android.os.IBinder;
+          import android.os.Looper;
+          import android.os.PowerManager;
+          public class RadioService extends Service {
+            interface Listener { void status(String s); }
+            static Listener listener;
+            private MediaPlayer mp;
+            private WifiManager.WifiLock wifi;
+            private String url, name = "रेडियो", state = "stopped";
+            private final Handler handler = new Handler(Looper.getMainLooper());
+            private final Runnable sleeper = this::end;
+            private AudioManager.OnAudioFocusChangeListener focus;
+
+            @Override public IBinder onBind(Intent i) { return null; }
+
+            @Override public int onStartCommand(Intent i, int flags, int id) {
+              String a = i == null ? "stop" : i.getAction();
+              if ("play".equals(a)) { url = i.getStringExtra("url"); name = i.getStringExtra("name"); start(); }
+              else if ("toggle".equals(a)) { if (mp != null && state.equals("playing")) pause(); else start(); }
+              else if ("sleep".equals(a)) { handler.removeCallbacks(sleeper); int m = i.getIntExtra("min", 0); if (m > 0) handler.postDelayed(sleeper, m * 60000L); if (mp == null) stopSelf(); }
+              else end();
+              return START_NOT_STICKY;
+            }
+
+            private void report(String s) {
+              state = s;
+              if (listener != null) listener.status(s);
+              if (!s.equals("stopped")) startForeground(1, notification());
+            }
+
+            private void start() {
+              release();
+              if (url == null) { end(); return; }
+              report("loading");
+              AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+              if (focus == null) focus = f -> { if (f == AudioManager.AUDIOFOCUS_LOSS || f == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) { if (mp != null) pause(); } };
+              am.requestAudioFocus(focus, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+              mp = new MediaPlayer();
+              mp.setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build());
+              mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+              wifi = ((WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE)).createWifiLock(WifiManager.WIFI_MODE_FULL_HIGH_PERF, "radio");
+              wifi.acquire();
+              mp.setOnPreparedListener(p -> { p.start(); report("playing"); });
+              mp.setOnErrorListener((p, w, x) -> { report("error"); return true; });
+              mp.setOnCompletionListener(p -> report("paused"));
+              try { mp.setDataSource(url); mp.prepareAsync(); } catch (Exception e) { report("error"); }
+            }
+
+            // live radio: pausing drops the stream, resume reconnects
+            private void pause() { release(); report("paused"); }
+
+            private void release() {
+              if (mp != null) { mp.release(); mp = null; }
+              if (wifi != null && wifi.isHeld()) wifi.release();
+            }
+
+            private void end() {
+              handler.removeCallbacks(sleeper);
+              release();
+              report("stopped");
+              stopForeground(true);
+              stopSelf();
+            }
+
+            private PendingIntent action(String a) {
+              return PendingIntent.getService(this, a.hashCode(), new Intent(this, RadioService.class).setAction(a), PendingIntent.FLAG_IMMUTABLE);
+            }
+
+            private Notification notification() {
+              Notification.Builder b;
+              if (Build.VERSION.SDK_INT >= 26) {
+                ((NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE)).createNotificationChannel(new NotificationChannel("radio", "रेडियो", NotificationManager.IMPORTANCE_LOW));
+                b = new Notification.Builder(this, "radio");
+              } else b = new Notification.Builder(this);
+              boolean on = state.equals("playing") || state.equals("loading");
+              return b.setSmallIcon(android.R.drawable.ic_media_play).setContentTitle(name).setContentText(on ? "बज्दैछ" : "रोकिएको").setOngoing(on).setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, MainActivity.class), PendingIntent.FLAG_IMMUTABLE))
+                .addAction(on ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, on ? "Pause" : "Play", action("toggle"))
+                .addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop", action("stop"))
+                .build();
+            }
+
+            @Override public void onDestroy() { release(); super.onDestroy(); }
+          }
+          G
+          cat > $P/app/src/main/java/com/pawanyonjan/nepalicalendar/MainActivity.java <<'G'
+          package com.pawanyonjan.nepalicalendar;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Build;
+          import android.os.Bundle;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          public class MainActivity extends Activity {
+            private WebView w;
+
+            @Override public void onBackPressed() {
+              w.evaluateJavascript("back()", r -> { if (!"true".equals(r)) moveTaskToBack(true); });
+            }
+
+            private void radio(Intent i, boolean foreground) {
+              if (foreground && Build.VERSION.SDK_INT >= 26) startForegroundService(i); else startService(i);
+            }
+
+            private Intent cmd(String a) { return new Intent(this, RadioService.class).setAction(a); }
+
+            class Bridge {
+              @JavascriptInterface public void play(String url, String name) { runOnUiThread(() -> radio(cmd("play").putExtra("url", url).putExtra("name", name), true)); }
+              @JavascriptInterface public void toggle() { runOnUiThread(() -> radio(cmd("toggle"), true)); }
+              @JavascriptInterface public void stop() { runOnUiThread(() -> radio(cmd("stop"), false)); }
+              @JavascriptInterface public void sleep(int min) { runOnUiThread(() -> radio(cmd("sleep").putExtra("min", min), false)); }
+              @JavascriptInterface public void daily(boolean on, int h, int m) {
+                getSharedPreferences("daily", 0).edit().putBoolean("on", on).putInt("h", h).putInt("m", m).apply();
+                DailyReceiver.schedule(MainActivity.this);
+              }
+            }
+
+            @Override protected void onCreate(Bundle b) {
+              super.onCreate(b);
+              w = new WebView(this);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.getSettings().setAllowUniversalAccessFromFileURLs(true);
+              w.getSettings().setMixedContentMode(0);
+              w.getSettings().setMediaPlaybackRequiresUserGesture(false);
+              w.addJavascriptInterface(new Bridge(), "Native");
+              w.setWebViewClient(new WebViewClient() {
+                @Override public boolean shouldOverrideUrlLoading(WebView v, String u) {
+                  if (u.startsWith("file:")) return false;
+                  if (u.startsWith("http")) try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u))); } catch (Exception e) {}
+                  return true;
+                }
+              });
+              w.setFitsSystemWindows(true);
+              setContentView(w);
+              RadioService.listener = s -> w.evaluateJavascript("window.radioStatus&&radioStatus('" + s + "')", null);
+              w.loadUrl("file:///android_asset/index.html");
+              if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
+              DailyReceiver.schedule(this);
+              DateWidget.refresh(this);
+            }
+
+            @Override protected void onDestroy() {
+              RadioService.listener = null;
+              w.destroy();
+              super.onDestroy();
+            }
+          }
+          G
+      - name: Build
+        run: gradle -p android assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Nepali-Calendar-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
