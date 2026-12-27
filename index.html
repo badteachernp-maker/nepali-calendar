@@ -65,6 +65,17 @@ nav{box-shadow:0 -2px 14px #0000000d}nav button{padding:9px 0 10px;font-weight:5
 .station .go{width:40px;height:40px;border-radius:50%;background:var(--pri);color:#fff;display:flex;align-items:center;justify-content:center}.station .go .ic{width:18px;height:18px;fill:currentColor}
 #mini{bottom:76px;padding:10px 12px;box-shadow:0 8px 24px #0000004d}
 #mini .ic,#full .ic{fill:currentColor}
+
+/* v6.2 radio grid */
+.rtabs{display:flex;overflow-x:auto;gap:4px;padding:4px 8px 0;border-bottom:1px solid var(--line);background:var(--card)}
+.rtabs button{border:0;border-radius:0;background:none;white-space:nowrap;padding:10px 12px;color:var(--mut);border-bottom:3px solid transparent}
+.rtabs button.on{color:var(--pri);border-bottom-color:var(--pri);font-weight:700}
+.rgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 12px;padding:14px 12px}
+.rcard{min-width:0;text-align:center;font-size:13px}.rcard .logo{margin:0 0 6px;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:14px;font-size:30px}
+.rcard .logo:not(:has(img)){background:linear-gradient(135deg,hsl(var(--h) 62% 48%),hsl(calc(var(--h) + 40) 62% 32%));color:#fff}
+.rcard.on .logo{outline:3px solid var(--pri)}.rcard div.nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.3}
+.rcard .fq{position:absolute;right:0;top:0;background:#0000009c;color:#fff;font-size:10px;padding:2px 7px;border-radius:0 0 0 10px;z-index:1;font-weight:500}
+.rhead{margin:14px 14px 0;font-weight:700}
 </style></head><body>
 <main id="main"></main>
 <div id="mini"><span id="pname"></span><button data-act="pp" id="mpp"></button><button data-act="stop" id="mstop"></button></div>
@@ -115,13 +126,12 @@ let tab='home',hist=[],V={y:T.y,m:T.m},S={...T},feed=0,stations=null,newsItems=[
 let favs=store.get('favs',[]),loc=store.get('loc',null),pq='';
 const PALL=[];PALIKA.forEach(([pn,ds],p)=>ds.forEach(([dn,ms],d)=>ms.forEach((x,m)=>PALL.push({p,d,m,n:x[0].trim(),dn,pn,lat:x[1],lon:x[2],approx:x[3]}))));
 const KTM=PALL.find(x=>x.n.startsWith('काठमाण्ड')||x.n.startsWith('काठमाड'))||PALL[0];
-const RUH={p:-1,n:'रियाद',dn:'साउदी अरेबिया',pn:'',lat:24.7136,lon:46.6753};
-const place=()=>loc&&loc.p==-1?RUH:(loc&&PALL.find(x=>x.p==loc.p&&x.d==loc.d&&x.m==loc.m))||KTM;
+const place=()=>(loc&&PALL.find(x=>x.p==loc.p&&x.d==loc.d&&x.m==loc.m))||KTM;
 function setLoc(p,d,m){loc={p,d,m};store.set('loc',loc);pq='';render()}
 const sel=(id,a,cur)=>`<select id="${id}" style="width:100%;margin-top:4px">${a.map((n,i)=>`<option value="${i}" ${i==cur?'selected':''}>${n.trim()}</option>`).join('')}</select>`;
 function picker(){const c=place(),k=c.p<0?KTM:c;return `<div class="card"><b>📍 ${c.n}</b><div class="mut">${c.dn}${c.pn?', '+c.pn:''}${c.approx?' · जिल्लाको अनुमानित स्थान':''}</div>
 <p class="mut">प्रदेश</p>${sel('lp',PALIKA.map(x=>x[0]),k.p)}<p class="mut">जिल्ला</p>${sel('ld',PALIKA[k.p][1].map(x=>x[0]),k.d)}<p class="mut">स्थानीय तह</p>${sel('lm',PALIKA[k.p][1][k.d][1].map(x=>x[0]),k.m)}
-<p><div class="row"><input id="ps" placeholder="🔍 पालिका वा जिल्ला खोज्नुहोस्"><button data-act="ruh">रियाद</button></div></p><div id="pr"></div></div>`}
+<p><div class="row"><input id="ps" placeholder="🔍 पालिका वा जिल्ला खोज्नुहोस्"></div></p><div id="pr"></div></div>`}
 function findPalika(){const s=pq.trim();$('pr').innerHTML=s?PALL.filter(x=>(x.n+' '+x.dn).includes(s)).slice(0,15).map(x=>`<div class="item" data-loc="${x.p},${x.d},${x.m}"><div>📍</div><div>${x.n}<div class="mut">${x.dn}</div></div></div>`).join('')||'<p class="mut">भेटिएन (नेपालीमा लेख्नुहोस्)</p>':''}
 const $=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),web=u=>/^https?:\/\//i.test(u||'');
 const opts=(a,b,sel,f=x=>x)=>{let h='';for(let i=a;i<=b;i++)h+=`<option value="${i}" ${i==sel?'selected':''}>${f(i)}</option>`;return h};
@@ -135,7 +145,7 @@ const tile=([i,n,go])=>`<button data-go="${go}"><span>${ic(go)}</span>${n}</butt
 const IN=[['📻','रेडियो','radio'],['⛅','मौसम','weather'],['💱','विदेशी विनिमय','forex'],['🔁','मिति रूपान्तरण','conv'],['📐','एकाइ रूपान्तरण','unit'],['🎂','उमेर','age'],['🎉','सरकारी बिदा','hol'],['📝','मेरो नोट','notes']];
 const OUT=[['♈','राशिफल','rashi'],['🪙','सुन-चाँदी','gold'],['🥕','तरकारी','veg'],['⛽','पेट्रोलियम','fuel'],['💍','शुभ साइत','sait'],['🔯','कुण्डली','kundali'],['⚙️','सेटिङ','settings']];
 const FEEDS=[['अनलाइनखबर','https://www.onlinekhabar.com/feed'],['सेतोपाटी','https://www.setopati.com/feed'],['रातोपाटी','https://www.ratopati.com/feed']];
-const CITY=[['काठमाडौं',27.7172,85.324],['पोखरा',28.2096,83.9856],['विराटनगर',26.4525,87.2718],['बुटवल',27.7006,83.4484],['नेपालगन्ज',28.05,81.6167],['रियाद',24.7136,46.6753]];
+const CITY=[['काठमाडौं',27.7172,85.324],['पोखरा',28.2096,83.9856],['विराटनगर',26.4525,87.2718],['बुटवल',27.7006,83.4484],['नेपालगन्ज',28.05,81.6167]];
 const loading='<div class="card mut">लोड हुँदैछ…</div>';
 const fail=t=>`<div class="card">ल्याउन सकिएन। इन्टरनेट जाँच्नुहोस्।<p><button class="p" data-act="retry">फेरि प्रयास</button></p></div>`;
 const get=u=>{const c=new AbortController();setTimeout(()=>c.abort(),15000);return fetch(u,{signal:c.signal}).then(r=>{if(!r.ok)throw 0;return r})};
@@ -181,7 +191,7 @@ home:()=>{const a=new Date(TODAY);return `${banner}<div class="home"><div class=
 cal:()=>{const n=D[V.y-Y0][V.m-1],start=V.y==T.y&&V.m==T.m?T.d:1;let list='';for(let d=start;d<=n;d++){const a=toAD(V.y,V.m,d),k=key(V.y,V.m,d),h=hol(V.y,V.m,d);list+=`<div class="item" data-d="${d}"><div class="badge ${h||a.getUTCDay()==6?'r':''}"><b>${np(d)}</b>${W[a.getUTCDay()]}</div><div>${tithi(a)}<div class="red mut">${h||''}</div><div class="mut">${notes[k]?'📝 '+esc(notes[k]):''}</div></div><div class="mut">${adStr(a)}</div></div>`}
 const a=toAD(S.y,S.m,S.d),en=toAD(V.y,V.m,n);return `${bar('पात्रो','<button data-act="today">आज</button>')}<div class="card"><div class="row"><button data-act="prev">‹</button><select id="vm">${opts(1,12,V.m,i=>M[i-1])}</select><select id="vy">${opts(Y0,Y1,V.y,np)}</select><button data-act="next">›</button></div><div class="mut" style="text-align:center;margin:6px">${EM[toAD(V.y,V.m,1).getUTCMonth()]}/${EM[en.getUTCMonth()]} ${en.getUTCFullYear()}</div>${grid(V.y,V.m,1)}</div>
 <div class="card" id="day"><b>${bsStr(S)}</b><div class="mut">${W[a.getUTCDay()]}बार · ${adStr(a)} · ${tithi(a)}</div><div class="red">${hol(S.y,S.m,S.d)||''}</div><p><div class="row"><input id="nt" placeholder="नोट लेख्नुहोस्" value="${esc(notes[key(S.y,S.m,S.d)]||'')}"><button class="p" data-act="save">सेभ</button></div></div><div class="card">${list}</div>`},
-radio:()=>`${bar('रेडियो')}<input class="search" id="rs" placeholder="🔍 रेडियो खोज्नुहोस्" value="${esc(q)}"><div class="chips"><button data-act="all" class="${onlyFav?'':'p'}">सबै रेडियो</button><button data-act="fav" class="${onlyFav?'p':''}">⭐ मनपर्ने</button></div><div id="list">${loading}</div>`,
+radio:()=>`${bar('रेडियो')}<input class="search" id="rs" placeholder="🔍 रेडियो खोज्नुहोस्" value="${esc(q)}"><div class="rtabs">${RTABS.map(([k,n])=>`<button data-rtab="${k}" class="${k==rtab?'on':''}">${n}</button>`).join('')}</div><div id="list">${loading}</div>`,
 news:()=>`${bar('समाचार','<button data-act="retry">⟳</button>')}<div class="chips">${FEEDS.map((f,i)=>`<button data-feed="${i}" class="${i==feed?'p':''}">${f[0]}</button>`).join('')}</div><input class="search" id="ns" placeholder="🔍 समाचार खोज्नुहोस्"><div id="list" style="margin:0 10px">${loading}</div>`,
 weather:()=>`${bar('मौसम')}${picker()}<div id="list">${loading}</div>`,
 forex:()=>`${bar('विदेशी विनिमय')}<div id="list">${loading}</div>`,
@@ -195,7 +205,7 @@ rashi:()=>`${bar('राशिफल')}<div class="card tiles" style="grid-templ
 sait:()=>`${bar('शुभ साइत २०८३')}${Object.entries(SAIT).map(([n,o])=>`<div class="card"><b>${n}</b>${Object.entries(o).map(([m,l])=>`<div class="item"><div style="width:64px">${M[m-1]}</div><div>${l.map(np).join(', ')}</div></div>`).join('')}</div>`).join('')}<p class="mut" style="margin:10px 14px">स्रोत: merojyotish.com (सूर्य पञ्चाङ्ग)। लग्न र समय ज्योतिषसँग बुझ्नुहोस्।</p>`,
 kundali:()=>`${bar('कुण्डली')}<div class="card"><p class="mut">जन्म मिति (ई.सं.), समय र ठाउँ</p><div class="row"><input type="date" id="kd"><input type="time" id="kt"></div><p><div class="row"><select id="kc">${CITY.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join('')}</select><button class="p" data-act="kund">बनाउनुहोस्</button></div></div><div id="kr"></div>`,
 settings:()=>{const n=store.get('daily',{on:false,t:'06:00'}),sw=(id,t,s)=>`<div class="card row"><div>${t}<div class="mut">${s}</div></div><input type="checkbox" id="${id}" ${store.get(id,true)?'checked':''} style="width:24px;height:24px;flex:0 0 24px"></div>`;return `${bar('सेटिङ')}${sw('sticky','पात्रो notification','आजको गते र तिथि notification मा देखाउने')}${sw('newsn','समाचार notification','नयाँ समाचार आउँदा खबर गर्ने (करिब १ घण्टामा)')}<div class="card row"><div>दैनिक पात्रो notification</div><input type="checkbox" id="non" ${n.on?'checked':''} style="width:24px;height:24px"></div><div class="card row"><div>समय (phone को)</div><input type="time" id="ntime" value="${n.t}"></div><div class="card mut">Widget: home screen मा खाली ठाउँ थिचिराख्नुहोस् → Widgets → Nepali Calendar<br><br>रेडियो बीचमा बन्द भए: phone Settings → Apps → Nepali Calendar → Battery → Unrestricted</div>`},
-more:()=>`${bar('अरू')}<div class="card tiles">${IN.map(tile).join('')}</div><div class="card tiles">${OUT.map(tile).join('')}</div><p class="mut" style="text-align:center">Nepali Calendar 6.1 · Pawan Yonjan<br>तिथि गणना अनुमानित हो · मौसम: Open-Meteo<br>पालिका डेटा: sagautam5, mesaugat (MIT)</p>`};
+more:()=>`${bar('अरू')}<div class="card tiles">${IN.map(tile).join('')}</div><div class="card tiles">${OUT.map(tile).join('')}</div><p class="mut" style="text-align:center">Nepali Calendar 6.3 · Pawan Yonjan<br>तिथि गणना अनुमानित हो · मौसम: Open-Meteo<br>पालिका डेटा: sagautam5, mesaugat (MIT)</p>`};
 const UNITS=[['रोपनी',508.737,'a'],['आना',31.796,'a'],['पैसा',7.949,'a'],['दाम',1.987,'a'],['बिघा',6772.63,'a'],['कट्ठा',338.63,'a'],['धुर',16.93,'a'],['वर्ग फिट',.092903,'a'],['वर्ग मिटर',1,'a'],['तोला',11.6638,'w'],['लाल',.116638,'w'],['ग्राम',1,'w'],['किलो',1000,'w']];
 const sky=c=>c==0?'☀️ सफा':c<3?'⛅ आंशिक बदली':c==3?'☁️ बदली':c<50?'🌫️ तुवाँलो':c<70?'🌧️ वर्षा':c<80?'❄️ हिमपात':c<90?'🌦️ झरी':'⛈️ मेघगर्जन';
 async function weatherData(){const c=place();return(await get(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,surface_pressure,weather_code&hourly=temperature_2m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&timezone=auto&forecast_days=7`)).json()}
@@ -204,8 +214,27 @@ function newsHTML(){const s=($('ns')?.value||'').toLowerCase(),l=newsItems.filte
 const sid=s=>s.stationuuid||s.url_resolved;
 const shown=()=>stations.filter(s=>(!onlyFav||favs.includes(sid(s)))&&s.name.toLowerCase().includes(q.toLowerCase()));
 const logo=s=>`<div class="logo">${esc(s.name.trim().replace(/^radio\s+/i,'').slice(0,2))}${web(s.favicon)?`<img src="${esc(s.favicon)}" loading="lazy" onerror="this.remove()">`:''}</div>`;
-const sub=s=>[(s.name.match(/\d{2,3}(\.\d+)?\s*(MHz|FM)/i)||[])[0],s.state,(s.tags||'').split(',').slice(0,2).filter(x=>x).join(', ')].filter(x=>x).join(' · ')||'नेपाली रेडियो';
-function radioHTML(){const l=shown();return l.length?`<div class="stations">${l.map(s=>{const i=stations.indexOf(s),on=cur&&sid(cur)==sid(s),f=favs.includes(sid(s));return `<div class="station ${on?'on':''}" data-play="${i}">${logo(s)}<div class="info"><b>${esc(s.name.trim())}</b><div class="mut">${on?'<span class="red">● बज्दैछ</span> · ':''}${esc(sub(s))}</div></div><button class="${f?'fav':''}" data-star="${i}">${ic('star')}</button><span class="go">${ic('play')}</span></div>`}).join('')}</div>`:'<div class="card">स्टेसन भेटिएन</div>'}
+const PKEY=["koshi|province 1|biratnagar|dharan|itahari|damak|birtamod|birtamode|eastern|tehrathum|panchthar|bhojpur|भोजपुर|dhankuta|धनकुटा|ilam|इलाम|jhapa|झापा|khotang|खोटाँग|morang|मोरंग|okhaldhunga|ओखलढुंगा|pachthar|पांचथर|sankhuwasabha|संखुवासभा|solukhumbu|सोलुखुम्बू|sunsari|सुनसरी|taplejung|ताप्लेजुंग|terhathum|तेह्रथुम|udayapur|उदयपुर", "madhesh|madhes|province 2|janakpur|birgunj|birganj|lahan|dhanusha|kalaiya|gaur|parsa|पर्सा|bara|बारा|rautahat|रौतहट|sarlahi|सर्लाही|siraha|सिराहा|dhanusha|धनुषा|saptari|सप्तरी|mahottari|महोत्तरी", "bagmati|hetauda|bharatpur|narayangadh|banepa|dhulikhel|kavre|chitawan|central|bhaktapur|भक्तपुर|chitwan|चितवन|dhading|धादिंङ्ग|dolakha|दोलखा|kathmandu|काठमाडौँ|kavrepalanchok|काभ्रेपलान्चोक|lalitpur|ललितपुर|makwanpur|मकवानपुर|nuwakot|नुवाकोट|ramechap|रामेछाप|rasuwa|रसुवा|sindhuli|सिन्धुली|sindhupalchok|सिन्धुपाल्चोक", "gandaki|pokhara|western|damauli|nawalpur|parbat|baglung|बागलुङ|gorkha|गोरखा|kaski|कास्की|lamjung|लमजुङ|manang|मनाङ|mustang|मुस्ताङ|myagdi|म्याग्दी|nawalpur|नवलपुर|parwat|पर्वत|syangja|स्याङग्जा|tanahun|तनहुँ", "lumbini|butwal|bhairahawa|nepalgunj|nepalganj|tulsipur|ghorahi|tansen|rupandehi|kapilbastu|province 5|kapilvastu|कपिलवस्तु|parasi|परासी|rupandehi|रुपन्देही|arghakhanchi|अर्घाखाँची|gulmi|गुल्मी|palpa|पाल्पा|dang|दाङ|pyuthan|प्युठान|rolpa|रोल्पा|पूर्वी रूकुम|banke|बाँके|bardiya|बर्दिया", "karnali|birendranagar|mid western|mid-western|रुकुम पश्चिम|salyan|सल्यान|dolpa|डोल्पा|humla|हुम्ला|jumla|जुम्ला|kalikot|कालिकोट|mugu|मुगु|surkhet|सुर्खेत|dailekh|दैलेख|jajarkot|जाजरकोट", "sudurpashchim|sudur|farwest|far western|far-western|dhangadhi|mahendranagar|attariya|tikapur|achham|darchula|दार्चुला|bajhang|बझाङ|bajura|बाजुरा|baitadi|बैतडी|doti|डोटी|acham|अछाम|dadeldhura|डडेलधुरा|kanchanpur|कञ्चनपुर|kailali|कैलाली"].map(k=>k.split('|'));
+function prov(s){if(s._p!==undefined)return s._p;const norm=t=>' '+String(t||'').toLowerCase().replace(/[,.()_\/-]+/g,' ').replace(/\s+/g,' ')+' ';
+for(const src of [norm(s.state),norm(s.name)]){const i=PKEY.findIndex(k=>k.some(w=>src.includes(norm(w))));if(i>=0)return s._p=i}
+const la=+s.geo_lat,lo=+s.geo_long;if(la>26&&la<31&&lo>80&&lo<89){let best,bd=9e9;PALL.forEach(x=>{const d=(x.lat-la)**2+(x.lon-lo)**2;if(d<bd){bd=d;best=x}});return s._p=best.p}
+return s._p=-1}
+const freq=s=>parseFloat((s.name.match(/(?<![\d.])(8[7-9]|9\d|10[0-8])(\.\d{1,2})?(?![\d.])/)||[])[0])||0;
+const NPN=[[/radio nepal/i,'रेडियो नेपाल'],[/kantipur/i,'रेडियो कान्तिपुर'],[/ujy?a+lo/i,'उज्यालो रेडियो नेटवर्क'],[/kalika/i,'कालिका एफएम'],[/hits fm/i,'हिट्स एफएम'],[/bbc nepali/i,'बीबीसी नेपाली'],[/citizen/i,'सिटिजन एफएम'],[/swa?desh/i,'स्वदेश एफएम'],[/annapurna/i,'रेडियो अन्नपूर्ण'],[/radio kathmandu/i,'रेडियो काठमाडौं'],[/sagarmatha/i,'रेडियो सगरमाथा'],[/image ?fm/i,'इमेज एफएम']];
+const title=s=>(NPN.find(x=>x[0].test(s.name))||[])[1]||s.name.trim();
+const hue=s=>[...s.name].reduce((a,c)=>(a*31+c.charCodeAt(0))%360,7);
+const card=s=>`<div class="rcard ${cur&&sid(cur)==sid(s)?'on':''}" data-play="${stations.indexOf(s)}" style="--h:${hue(s)}"><div style="position:relative">${logo(s)}${freq(s)?`<span class="fq">${freq(s)}</span>`:''}</div><div class="nm">${esc(title(s))}</div></div>`;
+const cards=l=>`<div class="rgrid">${l.map(card).join('')}</div>`;
+let rtab='all',rp=2;
+const RTABS=[['all','सबै रेडियो'],['trend','ट्रेन्डिङ'],['prov','प्रदेश अनुसार'],['freq','आवृत्ति'],['fav','⭐ मनपर्ने']];
+function radioHTML(){let l=stations.filter(s=>(s.name+' '+title(s)).toLowerCase().includes(q.toLowerCase())),head='';
+if(rtab=='trend')l=[...l].sort((a,b)=>(b.clicktrend||0)-(a.clicktrend||0)||(b.clickcount||0)-(a.clickcount||0)).slice(0,30);
+if(rtab=='freq')l=l.filter(freq).sort((a,b)=>freq(a)-freq(b));
+if(rtab=='fav')l=l.filter(s=>favs.includes(sid(s)));
+if(rtab=='prov'){const names=PALIKA.map(x=>x[0]).concat('अन्य'),of=i=>l.filter(s=>prov(s)==(i==7?-1:i));
+head=`<div class="chips">${names.map((n,i)=>`<button data-rp="${i}" class="${i==rp?'p':''}">${n.replace(' प्रदेश','')} (${np(of(i).length)})</button>`).join('')}</div><div class="rhead">${names[rp]}</div>`;l=of(rp)}
+return head+(l.length?cards(l):'<div class="card">स्टेसन भेटिएन</div>')}
+const playing=()=>rtab=='all'?stations:stations&&[...document.querySelectorAll('.rcard')].map(e=>stations[+e.dataset.play]);
 const relist=()=>{if(tab=='radio'&&stations&&$('list'))$('list').innerHTML=radioHTML()};
 const loaders={
 gold:()=>scrape('gold'),veg:()=>scrape('veg'),fuel:()=>scrape('fuel'),
@@ -241,23 +270,23 @@ function back(){if(full){full=false;player();return true}if(!hist.length)return 
 function step(n){let m=V.m+n,y=V.y;if(m<1){m=12;y--}if(m>12){m=1;y++}if(y<Y0||y>Y1)return;V={y,m};S={y,m,d:1};render()}
 $('mstop').innerHTML=ic('close');
 const au=$('audio');let status='';
-function player(){$('mini').style.display=cur&&!full?'flex':'none';$('full').style.display=cur&&full?'block':'none';if(!cur)return;const isP=N?paused:au.paused,icon=ic(isP?'play':'pause');$('pname').textContent=status+' '+cur.name;$('mpp').innerHTML=icon;
-if(full)$('full').innerHTML=`<div class="row"><button data-act="min">⌄</button><button data-act="star">${favs.includes(sid(cur))?'★':'☆'} मनपर्ने</button></div>${logo(cur)}<h2>${esc(cur.name)}</h2><div>${status} ${isP?'':'LIVE'}</div><div class="ctl"><button data-act="pv">⏮</button><button data-act="pp">${icon}</button><button data-act="nx">⏭</button></div><div>⏲ आफैँ बन्द हुने समय</div><p>${[0,15,30,60].map(m=>`<button data-sleep="${m}" style="${m==sleepMin?'background:#b5173f':''}">${m?np(m)+' मिनेट':'बन्द'}</button>`).join(' ')}</p>`}
+function player(){$('mini').style.display=cur&&!full?'flex':'none';$('full').style.display=cur&&full?'block':'none';if(!cur)return;const isP=N?paused:au.paused,icon=ic(isP?'play':'pause');$('pname').textContent=status+' '+title(cur);$('mpp').innerHTML=icon;
+if(full)$('full').innerHTML=`<div class="row"><button data-act="min">⌄</button><button data-act="star">${favs.includes(sid(cur))?'★':'☆'} मनपर्ने</button></div>${logo(cur)}<h2>${esc(title(cur))}</h2><div>${status} ${isP?'':'LIVE'}</div><div class="ctl"><button data-act="pv">⏮</button><button data-act="pp">${icon}</button><button data-act="nx">⏭</button></div><div>⏲ आफैँ बन्द हुने समय</div><p>${[0,15,30,60].map(m=>`<button data-sleep="${m}" style="${m==sleepMin?'background:#b5173f':''}">${m?np(m)+' मिनेट':'बन्द'}</button>`).join(' ')}</p>`}
 const N=window.Native;let paused=false;
 function play(s){cur=s;status='⏳';paused=false;if(N)N.play(s.url_resolved,s.name);else{au.src=s.url_resolved;au.play().catch(()=>{})}player();relist()}
 window.radioStatus=x=>{if(!cur)return;if(x=='stopped'){cur=null;full=false}else{paused=x=='paused';status={playing:'🔊',paused:'⏸',loading:'⏳',error:'❌ चलेन'}[x]}player()};
 au.onplaying=()=>{status='🔊';player()};au.onpause=()=>{if(cur){status='⏸';player()}};au.onwaiting=()=>{status='⏳';player()};au.onerror=()=>{if(cur){status='❌ चलेन';player()}};
 function stop(){cur=null;full=false;setTimeout(relist);clearTimeout(sleepT);sleepMin=0;if(N)N.stop();au.pause();au.removeAttribute('src');au.load();player()}
-function skip(n){const l=shown().length?shown():stations;let i=l.indexOf(cur);play(l[(i+n+l.length)%l.length])}
-const acts={ruh:()=>setLoc(-1,0,0),kund:kundali,back,retry:()=>render(),theme:()=>{document.body.classList.toggle('dark');store.set('dark',document.body.classList.contains('dark'))},
+function skip(n){let l=playing();if(!l||!l.length)l=stations;let i=l.indexOf(cur);play(l[(i+n+l.length)%l.length])}
+const acts={kund:kundali,back,retry:()=>render(),theme:()=>{document.body.classList.toggle('dark');store.set('dark',document.body.classList.contains('dark'))},
 today:()=>{V={y:T.y,m:T.m};S={...T};render()},prev:()=>step(-1),next:()=>step(1),
 save:()=>{const k=key(S.y,S.m,S.d),v=$('nt').value.trim();if(v)notes[k]=v;else delete notes[k];store.set('notes',notes);render()},
 all:()=>{onlyFav=false;render()},fav:()=>{onlyFav=true;render()},stop,min:back,pv:()=>skip(-1),nx:()=>skip(1),
 pp:()=>{if(N){N.toggle();return}if(au.paused){au.src=cur.url_resolved;au.play().catch(()=>{})}else au.pause()},
-star:()=>{const id=sid(cur);favs=favs.includes(id)?favs.filter(x=>x!=id):favs.concat(id);store.set('favs',favs);player();if(tab=='radio')$('list').innerHTML=radioHTML()}};
-document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-go],[data-d],[data-del],[data-url],[data-feed],[data-play],[data-sleep],[data-rs],[data-loc],[data-star],#mini');if(!t)return;const x=t.dataset;
+star:()=>{const id=sid(cur);favs=favs.includes(id)?favs.filter(x=>x!=id):favs.concat(id);store.set('favs',favs);player();relist()}};
+document.addEventListener('click',e=>{const t=e.target.closest('[data-act],[data-go],[data-d],[data-del],[data-url],[data-feed],[data-play],[data-sleep],[data-rs],[data-loc],[data-star],[data-rtab],[data-rp],#mini');if(!t)return;const x=t.dataset;
 if(x.act)acts[x.act]();else if(x.go)go(x.go);else if(x.d){S={...V,d:+x.d};render();if(t.classList.contains('item'))setTimeout(()=>$('day').scrollIntoView({block:'center'}))}else if(x.del){delete notes[x.del];store.set('notes',notes);render()}
-else if(x.star){const id=sid(stations[+x.star]);favs=favs.includes(id)?favs.filter(v=>v!=id):favs.concat(id);store.set('favs',favs);relist()}else if(x.loc){setLoc(...x.loc.split(',').map(Number))}else if(x.rs){rs=+x.rs;$('list').innerHTML=rashiHTML()}else if(x.url){if(web(x.url))location.href=x.url}else if(x.feed){feed=+x.feed;render()}else if(x.play){full=true;play(stations[+x.play])}
+else if(x.rtab){rtab=x.rtab;render()}else if(x.rp){rp=+x.rp;relist()}else if(x.star){const id=sid(stations[+x.star]);favs=favs.includes(id)?favs.filter(v=>v!=id):favs.concat(id);store.set('favs',favs);relist()}else if(x.loc){setLoc(...x.loc.split(',').map(Number))}else if(x.rs){rs=+x.rs;$('list').innerHTML=rashiHTML()}else if(x.url){if(web(x.url))location.href=x.url}else if(x.feed){feed=+x.feed;render()}else if(x.play){full=true;play(stations[+x.play])}
 else if(x.sleep){clearTimeout(sleepT);sleepMin=+x.sleep;if(N)N.sleep(sleepMin);if(sleepMin&&!N)sleepT=setTimeout(stop,sleepMin*6e4);player()}
 else if(t.id=='mini'){full=true;player()}});
 document.addEventListener('change',e=>{const i=e.target.id;if(i=='sticky'||i=='newsn'){store.set(i,e.target.checked);if(window.Native)Native[i](e.target.checked)}else if(i=='non'||i=='ntime')setDaily();else if(i=='vm'||i=='vy'){V={y:+$('vy').value,m:+$('vm').value};S={...V,d:1};render()}else if(i=='lp')setLoc(+e.target.value,0,0);else if(i=='ld')setLoc(+$('lp').value,+e.target.value,0);else if(i=='lm')setLoc(+$('lp').value,+$('ld').value,+e.target.value);else if(i=='dob')age();else if(i=='fc')fx();else if(tab=='conv')conv();else if(tab=='unit')unit()});
