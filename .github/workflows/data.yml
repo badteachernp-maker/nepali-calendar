@@ -14,9 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
       - name: Install browser
         run: |
-          pip install playwright==1.47.0
+          pip install playwright
           python -m playwright install --with-deps chromium
       - name: Fetch prices
         run: |
@@ -92,6 +95,14 @@ jobs:
           print(json.dumps(log, ensure_ascii=False, indent=1))
           PY
           python /tmp/prices.py
+      - name: Report failure
+        if: failure()
+        run: |
+          echo "{\"log\": {\"failed\": \"$(date -u +%FT%TZ) run $GITHUB_RUN_ID\"}}" > failed.json
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add failed.json
+          git commit -m "Price update failed" && git pull --rebase && git push
       - name: Save
         run: |
           git config user.name github-actions

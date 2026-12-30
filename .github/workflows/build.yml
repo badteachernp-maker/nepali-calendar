@@ -28,7 +28,7 @@ jobs:
           android {
             namespace 'com.pawanyonjan.nepalicalendar'
             compileSdk 34
-            defaultConfig { applicationId 'com.pawanyonjan.nepalicalendar'; minSdk 24; targetSdk 34; versionCode 10; versionName '6.9' }
+            defaultConfig { applicationId 'com.pawanyonjan.nepalicalendar'; minSdk 24; targetSdk 34; versionCode 11; versionName '7.0' }
             signingConfigs { debug { storeFile file('debug.p12'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'; storeType 'pkcs12' } }
           }
           G
@@ -72,6 +72,11 @@ jobs:
           G
           cat > $P/app/src/main/res/values/icon_colors.xml <<'G'
           <resources><color name="icon_bg">#d92040</color></resources>
+          G
+          cat > $P/app/src/main/res/drawable/ic_news.xml <<'G'
+          <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+            <path android:fillColor="#FFFFFFFF" android:fillType="evenOdd" android:pathData="M3,4h18v16H3z M5,7v3h14V7z M5,12v2h6v-2z M13,12v6h6v-6z M5,16v2h6v-2z"/>
+          </vector>
           G
           cat > $P/app/src/main/res/drawable/widget_bg.xml <<'G'
           <shape xmlns:android="http://schemas.android.com/apk/res/android">
@@ -467,7 +472,7 @@ jobs:
                 b = new Notification.Builder(this, "news");
               } else b = new Notification.Builder(this);
               Intent open = new Intent(this, WebActivity.class).setData(Uri.parse(link)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-              b.setSmallIcon(android.R.drawable.ic_dialog_info).setContentTitle(title).setContentText("अनलाइनखबर").setGroup("news").setAutoCancel(true)
+              b.setSmallIcon(R.drawable.ic_news).setContentTitle(title).setContentText("अनलाइनखबर").setGroup("news").setAutoCancel(true)
                 .setStyle(new Notification.BigTextStyle().bigText(title))
                 .setContentIntent(PendingIntent.getActivity(this, 6, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
               n.notify(4, b.build());
