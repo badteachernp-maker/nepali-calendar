@@ -28,7 +28,7 @@ jobs:
           android {
             namespace 'com.pawanyonjan.nepalicalendar'
             compileSdk 34
-            defaultConfig { applicationId 'com.pawanyonjan.nepalicalendar'; minSdk 24; targetSdk 34; versionCode 9; versionName '6.8' }
+            defaultConfig { applicationId 'com.pawanyonjan.nepalicalendar'; minSdk 24; targetSdk 34; versionCode 10; versionName '6.9' }
             signingConfigs { debug { storeFile file('debug.p12'); storePassword 'android'; keyAlias 'androiddebugkey'; keyPassword 'android'; storeType 'pkcs12' } }
           }
           G
@@ -98,19 +98,35 @@ jobs:
             static final String[] W = {"आइत","सोम","मंगल","बुध","बिही","शुक्र","शनि"};
             static String np(int n) { StringBuilder b = new StringBuilder(); for (char c : String.valueOf(n).toCharArray()) b.append((char) ('\u0966' + c - '0')); return b.toString(); }
             static String holiday(int y, int m, int d) { if (y != 2083) return ""; String k = m + "-" + d; if(k.equals("1-1"))return "नयाँ वर्ष";if(k.equals("1-18"))return "मजदुर दिवस / बुद्ध जयन्ती";if(k.equals("2-15"))return "गणतन्त्र दिवस";if(k.equals("5-12"))return "रक्षा बन्धन";if(k.equals("5-13"))return "गाईजात्रा (उपत्यका)";if(k.equals("5-19"))return "कृष्ण जन्माष्टमी / गौरा";if(k.equals("5-29"))return "हरितालिका तीज (महिला)";if(k.equals("6-3"))return "संविधान दिवस";if(k.equals("6-9"))return "इन्द्रजात्रा (उपत्यका)";if(k.equals("6-18"))return "जितिया पर्व (व्रती महिला)";if(k.equals("6-25"))return "घटस्थापना";if(k.equals("6-31"))return "दशैं बिदा";if(k.equals("7-1"))return "दशैं बिदा";if(k.equals("7-2"))return "दशैं बिदा";if(k.equals("7-3"))return "दशैं बिदा";if(k.equals("7-4"))return "दशैं बिदा";if(k.equals("7-5"))return "दशैं बिदा";if(k.equals("7-6"))return "दशैं बिदा";if(k.equals("7-22"))return "तिहार बिदा";if(k.equals("7-23"))return "तिहार बिदा";if(k.equals("7-24"))return "तिहार बिदा";if(k.equals("7-25"))return "तिहार बिदा";if(k.equals("7-26"))return "तिहार बिदा";if(k.equals("7-29"))return "छठ पर्व";if(k.equals("8-17"))return "अपाङ्गता दिवस";if(k.equals("9-9"))return "धान्य पूर्णिमा / उधौली / य:मरि पुन्ही";if(k.equals("9-10"))return "क्रिसमस";if(k.equals("9-15"))return "तमु ल्होसार";if(k.equals("9-27"))return "पृथ्वी जयन्ती";if(k.equals("10-1"))return "माघे संक्रान्ति";if(k.equals("10-16"))return "शहीद दिवस";if(k.equals("10-24"))return "सोनाम ल्होसार";if(k.equals("10-28"))return "वसन्त पञ्चमी (शैक्षिक संस्था)";if(k.equals("11-7"))return "प्रजातन्त्र दिवस";if(k.equals("11-22"))return "महाशिवरात्रि";if(k.equals("11-24"))return "महिला दिवस (महिला)";if(k.equals("11-25"))return "ग्याल्पो ल्होसार";if(k.equals("12-7"))return "फागु पूर्णिमा (पहाड)";if(k.equals("12-8"))return "होली (तराई)";if(k.equals("12-23"))return "घोडेजात्रा (उपत्यका)"; return ""; }
-            static String tithi() {
-              Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kathmandu"));
-              Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
-              u.clear(); u.set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
-              double j = (u.getTimeInMillis() + 0.3 * 3600000) / 86400000.0 + 2440587.5 - 2451545;
-              double gs = Math.toRadians(357.529 + .98560028 * j), s = 280.459 + .98564736 * j + 1.915 * Math.sin(gs) + .02 * Math.sin(2 * gs);
-              double m = Math.toRadians(134.963 + 13.064993 * j), e = Math.toRadians(297.850 + 12.190749 * j), f = Math.toRadians(93.272 + 13.229350 * j);
-              double l = 218.316 + 13.176396 * j + 6.289 * Math.sin(m) + 1.274 * Math.sin(2 * e - m) + .658 * Math.sin(2 * e) + .214 * Math.sin(2 * m) - .186 * Math.sin(gs) - .114 * Math.sin(2 * f);
-              int t = (int) Math.floor((((l - s) % 360) + 360) % 360 / 12);
-              String[] n = {"प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी"};
-              return t == 14 ? "पूर्णिमा" : t == 29 ? "औंसी" : (t < 15 ? "शुक्ल " : "कृष्ण ") + n[t % 15];
+            static double md(double x) { return ((x % 360) + 360) % 360; }
+          static double rd(double x) { return Math.toRadians(x); }
+          static double sunTrop(double j) { double g = rd(357.529 + .98560028 * j); return md(280.459 + .98564736 * j + 1.915 * Math.sin(g) + .02 * Math.sin(2 * g)); }
+          static double man(double l, double apo, double e) { double k = rd(apo - l); return Math.toDegrees(Math.asin((e - Math.abs(Math.sin(k)) / 3) / 360 * Math.sin(k))); }
+          // Kathmandu sunrise (ms) for a date given as UTC midnight
+          static double sunrise(long day) {
+            double t = day + 3600000, lat = rd(27.7172), eps = rd(23.439);
+            for (int i = 0; i < 3; i++) {
+              double j = t / 86400000.0 + 2440587.5 - 2451545, l = rd(sunTrop(j)), dec = Math.asin(Math.sin(eps) * Math.sin(l));
+              double ra = md(Math.toDegrees(Math.atan2(Math.cos(eps) * Math.sin(l), Math.cos(l))));
+              double eot = (md(280.459 + .98564736 * j - ra + 180) - 180) * 4;
+              double h = Math.toDegrees(Math.acos((Math.sin(rd(-.42)) - Math.sin(lat) * Math.sin(dec)) / (Math.cos(lat) * Math.cos(dec))));
+              t = day + (720 - 85.324 * 4 - eot - 4 * h) * 60000;
             }
-            // {month year, day, weekday, holiday}
+            return t;
+          }
+          // Surya Siddhanta
+          static String tithi() {
+            Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kathmandu"));
+            Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            u.clear(); u.set(c.get(Calendar.YEAR), c.get(Calendar.MONTH), c.get(Calendar.DAY_OF_MONTH));
+            double a = sunrise(u.getTimeInMillis()) / 86400000.0 + 2440587.5 - (588465.5 - 75.7683 / 360);
+            double sm = md(4320000.0 * a / 1577917828.0 * 360), mm = md(57753336.0 * a / 1577917828.0 * 360), apo = 90 + md(488199.0 * a / 1577917828.0 * 360);
+            double el = md(mm + man(mm, apo, 32) - sm - man(sm, 77.29, 14));
+            int t = (int) Math.floor(el / 12);
+            String[] n = {"प्रतिपदा","द्वितीया","तृतीया","चतुर्थी","पञ्चमी","षष्ठी","सप्तमी","अष्टमी","नवमी","दशमी","एकादशी","द्वादशी","त्रयोदशी","चतुर्दशी"};
+            return t == 14 ? "पूर्णिमा" : t == 29 ? "औंसी" : (t < 15 ? "शुक्ल " : "कृष्ण ") + n[t % 15];
+          }
+          // {month year, day, weekday, holiday}
             static String[] today() {
               Calendar c = Calendar.getInstance(TimeZone.getTimeZone("Asia/Kathmandu"));
               Calendar u = Calendar.getInstance(TimeZone.getTimeZone("UTC"));
