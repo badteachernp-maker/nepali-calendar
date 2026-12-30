@@ -1,0 +1,100 @@
+name: Update prices
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/data.yml']
+  schedule:
+    - cron: '15 1 * * *'   # 07:00 Nepal time
+    - cron: '15 6 * * *'   # 12:00 Nepal time
+    - cron: '15 11 * * *'  # 17:00 Nepal time
+permissions:
+  contents: write
+jobs:
+  data:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install browser
+        run: |
+          pip install playwright==1.47.0
+          python -m playwright install --with-deps chromium
+      - name: Fetch prices
+        run: |
+          cat > /tmp/prices.py <<'PY'
+          import json, re, datetime
+          from playwright.sync_api import sync_playwright
+
+          try:
+              data = json.load(open('data.json', encoding='utf-8'))
+          except Exception:
+              data = {}
+          today = (datetime.datetime.utcnow() + datetime.timedelta(minutes=345)).strftime('%Y-%m-%d')
+          DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+          log = {}
+
+          def fuel(page):
+              rows, area = [], ''
+              for line in text(page):
+                  m = re.search(r'(Petrol|Diesel|Kerosene|LP ?Gas)[^:]*:\s*(?:NRs|Rs)\.?\s*([\d,.]+)\s*/\s*(\w+)', line, re.I)
+                  if m:
+                      rows.append([area, m.group(1), m.group(2), m.group(3)])
+                  elif ',' in line and len(line) < 200 and 'Price' not in line:
+                      area = line
+              seen, out = set(), []
+              for r in rows:
+                  if tuple(r) not in seen:
+                      seen.add(tuple(r))
+                      out.append(r)
+              return out
+
+          def gold(page):
+              lines, out, seen = text(page), [], set()
+              for i, line in enumerate(lines):
+                  if not re.search(r'gold|silver|सुन|चाँदी|चांदी|छापावाल|तेजाबी', line, re.I) or len(line) > 90:
+                      continue
+                  near = ' '.join(lines[i:i + 4]).translate(DIGITS)
+                  near = re.sub(r'\([^)]*\)|(?<![\d,.])99[0-9]{1,2}(?![\d,.])', ' ', near)
+                  nums = [n for n in re.findall(r'\d[\d,]*(?:\.\d+)?', near) if float(n.replace(',', '')) >= 1000 and not 1990 < float(n.replace(',', '')) < 2100]
+                  if nums and line not in seen:
+                      seen.add(line)
+                      unit = '10 ग्राम' if re.search(r'10\s*(gm|gram|g\b|ग्राम)', near, re.I) else 'तोला'
+                      out.append([line, nums[0], unit])
+              return out[:8]
+
+          def veg(page):
+              page.wait_for_selector('table tr td', timeout=30000)
+              rows = page.eval_on_selector_all('table tr', 'rs => rs.map(r => [...r.children].map(c => c.textContent.replace(/\\s+/g, " ").trim()))')
+              return [r[:5] for r in rows[1:] if len(r) >= 4 and r[0]][:150]
+
+          def text(page):
+              return [l.strip() for l in page.inner_text('body').split('\n') if l.strip()]
+
+          SOURCES = [('fuel', 'https://noc.org.np/', fuel), ('gold', 'https://fenegosida.org/', gold), ('veg', 'https://kalimatimarket.gov.np/price', veg)]
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              for key, url, parse in SOURCES:
+                  page = browser.new_page(locale='en-US')
+                  try:
+                      page.goto(url, timeout=60000, wait_until='domcontentloaded')
+                      page.wait_for_timeout(8000)
+                      rows = parse(page)
+                      if rows:
+                          data[key] = {'date': today, 'rows': rows}
+                          log[key] = 'ok %d' % len(rows)
+                      else:
+                          log[key] = 'empty: ' + ' | '.join(text(page))[:1500]
+                  except Exception as e:
+                      log[key] = 'error: ' + str(e)[:300]
+                  page.close()
+              browser.close()
+          data['log'] = log
+          json.dump(data, open('data.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
+          print(json.dumps(log, ensure_ascii=False, indent=1))
+          PY
+          python /tmp/prices.py
+      - name: Save
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Update prices" && git pull --rebase && git push)
