@@ -5,25 +5,18 @@
    [
     "Gold",
     "209,965",
-    "तोला"
+    "10 ग्राम"
    ],
    [
     "Silver",
     "2,628",
-    "तोला"
+    "10 ग्राम"
    ]
   ]
  },
  "veg": {
   "date": "2026-12-30",
   "rows": [
-   [
-    "कृषि उपज",
-    "ईकाइ",
-    "न्यूनतम",
-    "अधिकतम",
-    "औसत"
-   ],
    [
     "गोलभेडा ठूलो(नेपाली)",
     "के.जी.",
@@ -853,8 +846,7 @@
   ]
  },
  "log": {
-  "fuel": "empty: noc.org.np | Performing security verification | This website uses a security service to protect against malicious bots. This page is displayed while the website verifies you are not a bot. | Ray ID: a71f5e9b7c9abd02 | Performance and Security by Cloudflare | Privacy",
   "gold": "ok 2",
-  "veg": "ok 119"
+  "veg": "ok 118"
  }
 }
