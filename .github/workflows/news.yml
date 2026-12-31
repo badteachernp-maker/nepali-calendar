@@ -1,0 +1,208 @@
+name: Update news
+on:
+  workflow_dispatch:
+  push:
+    paths: ['.github/workflows/news.yml']
+  schedule:
+    - cron: '7,37 * * * *'
+permissions:
+  contents: write
+concurrency:
+  group: news
+  cancel-in-progress: false
+jobs:
+  news:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch news
+        run: |
+          git fetch -q --depth=1 origin news && git show FETCH_HEAD:news.json > old.json || true
+          cat > /tmp/news.py <<'PY'
+          import json, re, time, html, gzip, concurrent.futures as cf, urllib.request, urllib.parse
+          import xml.etree.ElementTree as ET
+          from email.utils import parsedate_to_datetime
+          from datetime import datetime, timezone
+
+          UA = 'NepaliCalendarApp/1.0 (+https://github.com/badteachernp-maker/nepali-calendar)'
+          SOURCES = [('onlinekhabar', 'अनलाइन खबर', 'https://www.onlinekhabar.com', ''), ('ratopati', 'रातोपाटी', 'https://ratopati.com', ''), ('kantipur', 'कान्तिपुर', 'https://ekantipur.com', ''), ('bbc', 'बीबीसी नेपाली', 'https://www.bbc.com/nepali', ''), ('gorkhapatra', 'गोरखापत्र', 'https://gorkhapatraonline.com', ''), ('annapurnapost', 'अन्नपूर्णपोष्ट', 'https://www.annapurnapost.com', ''), ('ujyaalo', 'उज्यालो अनलाईन', 'https://ujyaaloonline.com', ''), ('nepalkhabar', 'नेपालखबर', 'https://nepalkhabar.com', ''), ('lokpath', 'लोकपथ', 'https://lokpath.com', ''), ('makalu', 'मकालु खबर', 'https://www.makalukhabar.com', ''), ('nepalnews', 'नेपालन्युज', 'https://nepalnews.com', ''), ('kathmandupati', 'काठमाण्डुपाटी', 'https://www.kathmandupati.com', ''), ('drishti', 'दृष्टिन्यूज', 'https://www.drishtinews.com', ''), ('pardafas', 'पर्दाफास', 'https://www.pardafas.com', ''), ('farakdhar', 'फरकधार', 'https://farakdhar.com', ''), ('nimjn', 'NIMJN', 'https://www.nimjn.org', ''), ('hamrakura', 'हाम्राकुरा', 'https://hamrakura.com', ''), ('healthbani', 'हेल्थवाणी', 'https://healthbani.com', 'health'), ('corporatekhabar', 'कर्पोरेट खबर', 'https://corporatekhabar.com', 'econ'), ('samayapost', 'समयपोष्ट', 'https://www.samayapost.com', ''), ('himalpost', 'हिमाल पोस्ट', 'https://himalpost.com', ''), ('nepalstatus', 'नेपाल स्टाटस', 'https://nepalstatus.com', ''), ('ajakoartha', 'आजको अर्थ', 'https://www.ajakoartha.com', 'econ'), ('ukaalo', 'उकालो', 'https://www.ukaalo.com', ''), ('janatatimes', 'जनताटाइम्स', 'https://janatatimes.com', ''), ('aarthiknews', 'आर्थिक न्यूज', 'https://aarthiknews.com', 'econ'), ('sahityapost', 'साहित्यपोस्ट', 'https://sahityapost.com', 'lit'), ('kendrabindu', 'केन्द्रबिन्दु', 'https://kendrabindu.com', ''), ('himalayatimes', 'हिमालय टाइम्स', 'https://ehimalayatimes.com', ''), ('techpana', 'टेकपाना', 'https://techpana.com', 'tech'), ('neplays', 'नेप्लेज', 'https://neplays.com', 'sport'), ('singhadurbar', 'सिंहदरबार न्युज', 'https://singhadurbarnews.com', ''), ('taksar', 'टक्सार', 'https://taksarnews.com', ''), ('nepalbahas', 'नेपालबहस', 'https://www.nepalbahas.com', ''), ('arthadabali', 'अर्थडबली', 'https://arthadabali.com', 'econ'), ('ictframe', 'ICT FRAME', 'https://ictframe.com', 'tech'), ('palikalive', 'पालिका लाइभ', 'https://www.palikalive.com', ''), ('onlinepana', 'अनलाइनपाना', 'https://www.onlinepana.com', ''), ('sancharadabali', 'सञ्चार डबली', 'https://www.sanchardabali.com', ''), ('arthasarokar', 'अर्थ सरोकार', 'https://www.arthasarokar.com', 'econ'), ('cij', 'सीआइजे नेपाल', 'https://cijnepal.org.np', ''), ('ukeraa', 'उकेरा', 'https://ukeraa.com', ''), ('bishwokhabar', 'विश्वखबर', 'https://bishwokhabar.com', ''), ('lumbini', 'लुम्बिनी सञ्चार', 'https://www.lumbinisanchar.com', ''), ('technologykhabar', 'टेक्नोलोजी खबर', 'https://technologykhabar.com', 'tech'), ('pradeshkhabar', 'प्रदेश खबर', 'https://pradeskhabar.com', 'prov'), ('swadeshpost', 'स्वदेश पोष्ट', 'https://swadeshpost.com', ''), ('risingnepal', 'The Rising Nepal', 'https://risingnepaldaily.com', ''), ('annapurnaexpress', 'The Annapurna Express', 'https://theannapurnaexpress.com', ''), ('english_ratopati', 'Ratopati English', 'https://english.ratopati.com', ''), ('english_pardafas', 'Pardafas English', 'https://english.pardafas.com', ''), ('english_makalu', 'Makalu Khabar English', 'https://english.makalukhabar.com', ''), ('english_himalaya', 'Himalaya Times English', 'https://english.himalayatimes.com.np', '')]
+          KNOWN = {'bbc': 'https://feeds.bbci.co.uk/nepali/rss.xml'}
+          CATS = [('ent', r'मनोरञ्जन|मनोरंजन|फिल्म|चलचित्र|सिनेमा|गायक|गायिका|अभिनेता|अभिनेत्री|संगीत|entertainment|movie'),
+                  ('world', r'विश्व(?!कप|विद्यालय|ास)|अन्तर्राष्ट्रिय|अमेरिका|चीन|रुस|रूस|युक्रेन|इजरायल|इरान|पाकिस्तान|बेलायत|ट्रम्प|world|international'),
+                  ('lit', r'साहित्य|कविता|गजल|उपन्यास|पुस्तक|कथाकार|literature'),
+                  ('prov', r'प्रदेश|कोशी|मधेश|बागमती|गण्डकी|लुम्बिनी|कर्णाली|सुदूरपश्चिम|province'),
+                  ('pol', r'राजनीति|सरकार|संसद|प्रधानमन्त्री|मन्त्री|काँग्रेस|कांग्रेस|एमाले|माओवादी|रास्वपा|राप्रपा|नेकपा|निर्वाचन|politic|government|parliament|minister'),
+                  ('sport', r'खेलकुद|क्रिकेट|फुटबल|भलिबल|विश्वकप|एनपीएल|खेलाडी|sport|cricket|football'),
+                  ('tech', r'प्रविधि|मोबाइल|इन्टरनेट|साइबर|कम्प्युटर|technology|gadget|smartphone'),
+                  ('health', r'स्वास्थ्य|अस्पताल|डाक्टर|चिकित्सक|संक्रमण|health|hospital'),
+                  ('econ', r'अर्थतन्त्र|अर्थ/|सेयर|बैंक|नेप्से|बजेट|राजस्व|लगानी|econom|market|bank')]
+
+
+          def get(url, limit=3_000_000):
+              req = urllib.request.Request(url, headers={'User-Agent': UA, 'Accept': 'application/rss+xml, application/xml, text/html;q=0.9, */*;q=0.5', 'Accept-Encoding': 'gzip'})
+              with urllib.request.urlopen(req, timeout=15) as r:
+                  raw = r.read(limit)
+                  if r.headers.get('Content-Encoding') == 'gzip':
+                      raw = gzip.GzipFile(fileobj=__import__('io').BytesIO(raw)).read(limit * 3)
+                  return r.geturl(), raw.decode('utf-8', 'ignore')
+
+
+          def clean(s):
+              return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s or ''))).strip()
+
+
+          def web(u, base=''):
+              u = urllib.parse.urljoin(base, html.unescape((u or '').strip()))
+              return u if u.startswith(('http://', 'https://')) else ''
+
+
+          def stamp(s):
+              s = (s or '').strip()
+              for fn in (parsedate_to_datetime, lambda v: datetime.fromisoformat(v.replace('Z', '+00:00'))):
+                  try:
+                      d = fn(s)
+                      return int((d if d.tzinfo else d.replace(tzinfo=timezone.utc)).timestamp())
+                  except Exception:
+                      pass
+              return 0
+
+
+          def parse(text, base):
+              """RSS or Atom items as (title, link, time, picture, category text)."""
+              text = text.lstrip('\ufeff \r\n\t')
+              text = re.sub(r'[\x00-\x08\x0b\x0c\x0e-\x1f]', '', text)
+              if '<!ENTITY' in text:
+                  return []
+              root = ET.fromstring(text.encode('utf-8'))
+              out = []
+              for item in root.iter():
+                  if item.tag.rsplit('}', 1)[-1] not in ('item', 'entry'):
+                      continue
+                  title = link = date = pic = ''
+                  body, cats = '', []
+                  for c in item:
+                      tag = c.tag.rsplit('}', 1)[-1]
+                      val = c.text or ''
+                      if tag == 'title':
+                          title = title or clean(val)
+                      elif tag == 'link':
+                          link = link or web(val or (c.get('href') if c.get('rel') in (None, 'alternate') else ''), base)
+                      elif tag in ('pubDate', 'published', 'updated', 'date'):
+                          date = date or val
+                      elif tag == 'category':
+                          cats.append(val or c.get('term') or '')
+                      elif tag in ('thumbnail', 'content', 'enclosure') and c.get('url'):
+                          if not re.search(r'video|audio', (c.get('type') or '') + (c.get('medium') or '')):
+                              pic = pic or web(c.get('url'), base)
+                      elif tag in ('description', 'encoded', 'content', 'summary'):
+                          body += val
+                  if not pic:
+                      m = re.search(r'<img[^>]+src=["\']([^"\']+)', body)
+                      if m and not re.search(r'gravatar|emoji|/smil|1x1|pixel|feeds\.feedburner', m.group(1)):
+                          pic = web(m.group(1), base)
+                  if title and link:
+                      out.append((title, link, stamp(date), pic, ' '.join(cats)))
+              return out
+
+
+          def candidates(sid, site):
+              if sid in KNOWN:
+                  yield KNOWN[sid]
+              base = site.rstrip('/')
+              yield base + '/feed'
+              yield base + '/rss'
+              try:
+                  final, page = get(base + '/', 800_000)
+              except Exception:
+                  return
+              for tag in re.findall(r'<link\b[^>]*>', page, re.I):
+                  if re.search(r'application/(rss|atom)\+xml', tag, re.I) and 'comment' not in tag.lower():
+                      m = re.search(r'href\s*=\s*["\']([^"\']+)', tag, re.I)
+                      if m:
+                          yield web(m.group(1), final)
+
+
+          def source(s):
+              sid, site = s[0], s[2]
+              why, tried = 'no feed', set()
+              for url in candidates(sid, site):
+                  if not url or url in tried:
+                      continue
+                  tried.add(url)
+                  try:
+                      final, text = get(url)
+                      items = parse(text, final)
+                      if items:
+                          items.sort(key=lambda i: -i[2])
+                          return s, items[:10], 'ok %d' % len(items[:10])
+                  except urllib.error.HTTPError as e:
+                      why = 'http %d' % e.code
+                      if e.code in (401, 403, 429):  # the site does not want automated readers
+                          break
+                  except Exception as e:
+                      why = type(e).__name__
+              return s, [], why
+
+
+          def og_picture(link):
+              try:
+                  final, page = get(link, 300_000)
+                  for tag in re.findall(r'<meta\b[^>]*>', page, re.I):
+                      if re.search(r'["\'](og:image|twitter:image)["\']', tag, re.I):
+                          m = re.search(r'content\s*=\s*["\']([^"\']+)', tag, re.I)
+                          if m:
+                              return web(m.group(1), final)
+              except Exception:
+                  pass
+              return ''
+
+
+          def main():
+              try:
+                  old = {i['l']: i for i in json.load(open('old.json', encoding='utf-8'))['items']}
+              except Exception:
+                  old = {}
+              now = int(time.time())
+              items, log, seen = [], {}, set()
+              with cf.ThreadPoolExecutor(12) as ex:
+                  results = list(ex.map(source, SOURCES))
+              for s, found, status in results:
+                  log[s[0]] = status
+                  for title, link, when, pic, cats in found:
+                      if link in seen:
+                          continue
+                      seen.add(link)
+                      prev = old.get(link, {})
+                      when = min(when or prev.get('w') or now, now)
+                      if now - when > 4 * 86400:
+                          continue
+                      cat = [k for k, rx in CATS if re.search(rx, cats + ' ' + title, re.I)]
+                      if s[3] and s[3] not in cat:
+                          cat.append(s[3])
+                      items.append({'t': title[:220], 'l': link, 'w': when, 'i': pic or prev.get('i', ''), 's': s[0], 'c': cat[:5]})
+              items.sort(key=lambda i: -i['w'])
+              items = items[:400]
+              need = [i for i in items[:120] if not i['i'] and i['l'] not in old]
+              with cf.ThreadPoolExecutor(10) as ex:
+                  for item, pic in zip(need, ex.map(og_picture, [i['l'] for i in need])):
+                      item['i'] = pic
+              print(json.dumps(log, ensure_ascii=False, indent=1))
+              print(len(items), 'items')
+              if not items:
+                  raise SystemExit('no news fetched; keeping the old file')
+              json.dump({'at': now, 'items': items, 'log': log}, open('news.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+
+
+          main()
+          PY
+          python3 -I /tmp/news.py
+      - name: Publish on the news branch (one commit, so the history stays small)
+        run: |
+          mkdir /tmp/pub && cp news.json /tmp/pub/ && cd /tmp/pub
+          git init -q -b news
+          git config user.name github-actions
+          git config user.email github-actions@github.com
+          git add news.json
+          git commit -q -m "Update news"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" news
