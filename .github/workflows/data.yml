@@ -19,7 +19,7 @@ jobs:
           python-version: '3.12'
       - name: Install browser
         run: |
-          pip install playwright pillow
+          pip install playwright
           python -m playwright install --with-deps chromium
       - name: Fetch prices
         run: |
@@ -80,91 +80,6 @@ jobs:
           print(json.dumps(log, ensure_ascii=False, indent=1))
           PY
           python /tmp/prices.py
-      - name: Fetch radio logos
-        continue-on-error: true
-        run: |
-          cat > /tmp/logos.py <<'PY'
-          import io, os, re, json, urllib.request, urllib.parse
-          from PIL import Image
-
-          UA = {'User-Agent': 'NepaliCalendarApp/1.0 (+https://github.com/badteachernp-maker/nepali-calendar)'}
-          SLUGS = [('kantipur', r'kantipur'), ('ujyaalo', r'ujy?a+lo'), ('kalika', r'kalika'), ('nrn', r'nepali radio network|\bnrn\b'), ('swadesh', r'swa?desh'),
-                   ('citizen', r'citizen'), ('cin', r'community information|\bcin\b'), ('annapurna', r'annapurna'), ('kathmandu', r'radio kathmandu'),
-                   ('radionepal', r'radio nepal$'), ('bbc', r'bbc'), ('metro', r'metro'), ('hits', r'hits'), ('sagarmatha', r'sagarmatha'), ('image', r'image')]
-          WIKI = {'kantipur': 'Radio Kantipur', 'radionepal': 'Radio Nepal', 'sagarmatha': 'Radio Sagarmatha'}
-
-
-          def get(url, limit=3_000_000):
-              with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=20) as r:
-                  return r.geturl(), r.read(limit)
-
-
-          def image(url):
-              """A roughly square picture of at least 96px, or None."""
-              try:
-                  im = Image.open(io.BytesIO(get(url)[1]))
-                  im.load()
-                  w, h = im.size
-                  if min(w, h) >= 96 and 0.7 <= w / h <= 1.45:
-                      return im.convert('RGBA')
-              except Exception:
-                  pass
-
-
-          def page_images(home):
-              try:
-                  base, raw = get(home)
-              except Exception:
-                  return []
-              out = []
-              for tag in re.findall(r'<(?:link|meta|img)\b[^>]*>', raw.decode('utf-8', 'ignore'), re.I):
-                  low = tag.lower()
-                  if 'apple-touch-icon' in low or 'og:image' in low or 'logo' in low or 'rel="icon"' in low:
-                      m = re.search(r'(?:href|content|src)\s*=\s*["\']([^"\']+)', tag, re.I)
-                      if m:
-                          out.append(urllib.parse.urljoin(base, m.group(1)))
-              return out[:8]
-
-
-          def wiki_images(title):
-              try:
-                  q = urllib.parse.urlencode({'action': 'query', 'titles': title, 'prop': 'pageimages', 'piprop': 'thumbnail', 'pithumbsize': 300, 'format': 'json', 'redirects': 1})
-                  pages = json.loads(get('https://en.wikipedia.org/w/api.php?' + q)[1])['query']['pages']
-                  return [p['thumbnail']['source'] for p in pages.values() if 'thumbnail' in p]
-              except Exception:
-                  return []
-
-
-          def main():
-              os.makedirs('logos', exist_ok=True)
-              stations = json.loads(get('https://all.api.radio-browser.info/json/stations/bycountrycodeexact/NP?hidebroken=true&limit=500&order=clickcount&reverse=true', 8_000_000)[1])
-              result = {}
-              for slug, pattern in SLUGS:
-                  if any(os.path.exists('logos/%s.%s' % (slug, e)) for e in ('png', 'jpg')):
-                      result[slug] = 'kept'
-                      continue
-                  mine = [s for s in stations if re.search(pattern, s['name'].strip(), re.I)][:5]
-                  urls = [s['favicon'] for s in mine if s.get('favicon')] + wiki_images(WIKI.get(slug, ''))
-                  for s in mine[:2]:
-                      home = s.get('homepage') or ''
-                      if home.startswith('http') and not re.search(r'facebook|youtube|twitter|instagram|onlineradiobox|zeno|streema|tunein', home):
-                          urls += page_images(home)
-                  found = [i for i in map(image, list(dict.fromkeys(urls))[:14]) if i]
-                  if found:
-                      best = max(found, key=lambda i: min(min(i.size), 300))
-                      best.thumbnail((300, 300))
-                      white = Image.new('RGB', best.size, 'white')
-                      white.paste(best, mask=best.split()[3])
-                      white.save('logos/%s.png' % slug)
-                      result[slug] = 'ok'
-                  else:
-                      result[slug] = 'not found'
-              print(result)
-
-
-          main()
-          PY
-          python -I /tmp/logos.py
       - name: Report failure
         if: failure()
         run: |
@@ -178,5 +93,4 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add data.json
-          [ -d logos ] && git add logos || true
           git diff --cached --quiet || (git commit -m "Update prices" && git pull --rebase && git push)
