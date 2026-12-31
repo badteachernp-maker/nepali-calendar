@@ -14,6 +14,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -80,6 +82,69 @@ jobs:
           print(json.dumps(log, ensure_ascii=False, indent=1))
           PY
           python /tmp/prices.py
+      - name: Keep price history for the graphs
+        continue-on-error: true
+        run: |
+          cat > /tmp/hist.py <<'PY'
+          import json, re, subprocess, datetime
+
+          DIGITS = str.maketrans('०१२३४५६७८९', '0123456789')
+
+
+          def num(value):
+              found = re.search(r'\d+(?:\.\d+)?', str(value).translate(DIGITS).replace(',', ''))
+              return float(found.group()) if found else 0
+
+
+          def versions(path):
+              revs = subprocess.run(['git', 'log', '--format=%H', '--reverse', '--', path], capture_output=True, text=True).stdout.split()
+              for rev in revs[-1500:]:
+                  try:
+                      yield json.loads(subprocess.check_output(['git', 'show', rev + ':' + path]))
+                  except Exception:
+                      pass
+              try:
+                  yield json.load(open(path, encoding='utf-8'))
+              except Exception:
+                  pass
+
+
+          try:
+              hist = json.load(open('history.json', encoding='utf-8'))
+          except Exception:
+              hist = {}
+          for key in ('gold', 'veg', 'fuel'):
+              hist.setdefault(key, {})
+
+          for data in versions('data.json'):
+              gold = data.get('gold') or {}
+              if gold.get('rows'):
+                  pair = [0, 0]
+                  for row in gold['rows']:
+                      pair[1 if re.search(r'silver|चाँदी|चांदी', row[0], re.I) else 0] = num(row[1])
+                  hist['gold'][gold['date']] = pair
+              veg = data.get('veg') or {}
+              if veg.get('rows'):
+                  hist['veg'][veg['date']] = {r[0]: num(r[4] if len(r) > 4 else r[-1]) for r in veg['rows']}
+
+          for data in versions('fuel.json'):
+              fuel = data.get('fuel') or {}
+              rows = [r for r in fuel.get('rows', []) if 'काठमाडौं' in r[0]]
+              if rows:
+                  hist['fuel'][fuel['date']] = {r[1].lower().replace(' ', '').replace('lpgas', 'lpg'): num(r[2]) for r in rows}
+
+          # older than 400 days: keep one entry a month so the file stays small
+          old = (datetime.date.today() - datetime.timedelta(days=400)).isoformat()
+          for key in ('gold', 'veg', 'fuel'):
+              keep = {}
+              for day in sorted(hist[key]):
+                  keep[day[:7] if day < old else day] = day
+              hist[key] = {day: hist[key][day] for day in sorted(keep.values())}
+
+          json.dump(hist, open('history.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+          print({k: len(v) for k, v in hist.items()})
+          PY
+          python3 /tmp/hist.py
       - name: Report failure
         if: failure()
         run: |
@@ -93,4 +158,5 @@ jobs:
           git config user.name github-actions
           git config user.email github-actions@github.com
           git add data.json
+          [ -f history.json ] && git add history.json || true
           git diff --cached --quiet || (git commit -m "Update prices" && git pull --rebase && git push)
